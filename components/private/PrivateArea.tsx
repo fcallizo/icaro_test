@@ -619,10 +619,19 @@ export function PrivateArea() {
           <h1>Área privada</h1>
         </div>
         {isAuthenticated ? (
-          <div className="private-toolbar">
-            <span>Sesión: <strong>{email}</strong></span>
-            <button type="button" className="private-gold-button" onClick={handleLogout}>Cerrar sesión</button>
-          </div>
+          <details className="private-account-menu">
+            <summary aria-label="Menú de usuario" title="Menú de usuario">
+              <span className="private-menu-icon" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </summary>
+            <div className="private-account-dropdown">
+              <span>{email}</span>
+              <button type="button" className="private-gold-button" onClick={handleLogout}>Cerrar sesión</button>
+            </div>
+          </details>
         ) : <Link href="/" className="private-back-link">Volver a la web</Link>}
       </header>
 

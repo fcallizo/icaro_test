@@ -2262,30 +2262,40 @@ input[type="time"] {
     padding: 0.6rem 0;
   }
 
-  .private-page-header,
-  .private-tab-panel {
-    padding-right: 1rem;
-    padding-left: 1rem;
+  .private-brand {
+    grid-column: 1;
+    grid-row: 1;
   }
 
-  .private-page-header {
-    width: 100%;
-    grid-template-columns: 1fr auto;
+  .private-brand > span {
+    display: none;
   }
 
   .private-page-title {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    text-align: left;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    text-align: center;
   }
 
-  .private-page-header>.private-toolbar {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .private-page-title .eyebrow {
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+  }
+
+  .private-page-title h1 {
+    margin-top: 0.15rem;
+    font-size: clamp(0.85rem, 3.8vw, 1.1rem);
+    white-space: nowrap;
+  }
+
+  .private-account-menu {
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .private-back-link {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
   }
 

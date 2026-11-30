@@ -16,9 +16,9 @@
 
 .private-page-header {
   width: min(1450px, 92%);
-  min-height: 104px;
+  min-height: 80px;
   margin: 0 auto;
-  padding: 1.2rem 0;
+  padding: 0.75rem 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -28,8 +28,10 @@
 
 .private-brand {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   gap: 0.75rem;
+  width: fit-content;
   color: var(--white);
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
@@ -38,7 +40,7 @@
 
 .private-brand img {
   width: auto;
-  height: 44px;
+  height: 38px;
 }
 
 .private-brand strong {
@@ -70,9 +72,74 @@
   color: var(--gold);
 }
 
-.private-page-header > .private-toolbar {
+.private-account-menu {
+  position: relative;
   justify-self: end;
-  padding: 0;
+}
+
+.private-account-menu summary {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--white);
+  cursor: pointer;
+  list-style: none;
+}
+
+.private-account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.private-account-menu summary:hover,
+.private-account-menu[open] summary {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.private-account-menu summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.private-menu-icon {
+  display: grid;
+  gap: 5px;
+  width: 19px;
+}
+
+.private-menu-icon span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.private-account-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  min-width: 220px;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-dark-raised);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.private-account-dropdown > span {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: var(--font-size-private-small);
+}
+
+.private-account-dropdown .private-gold-button {
+  width: 100%;
 }
 
 .private-area-content {
@@ -1094,6 +1161,20 @@
 }
 
 @media (max-width: 640px) {
+  .private-page-header,
+  .private-tab-panel {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .private-page-header {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
   .private-tabs {
     --pvt-cols: 2;
   }
