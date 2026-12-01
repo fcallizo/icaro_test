@@ -72,49 +72,52 @@
   color: var(--gold);
 }
 
+/* Botón Hamburguesa (3 líneas) */
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  gap: 6px;
+}
+
+.line {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background-color: var(--gold);
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Animación de las 3 líneas a "X" */
+.hamburger.open .line:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.hamburger.open .line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.open .line:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+
 .private-account-menu {
   position: relative;
   justify-self: end;
 }
 
-.private-account-menu summary {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--white);
-  cursor: pointer;
-  list-style: none;
-}
-
-.private-account-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.private-account-menu summary:hover,
-.private-account-menu[open] summary {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.private-account-menu summary:focus-visible {
+.hamburger:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
-}
-
-.private-menu-icon {
-  display: grid;
-  gap: 5px;
-  width: 19px;
-}
-
-.private-menu-icon span {
-  display: block;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
 }
 
 .private-account-dropdown {
@@ -124,22 +127,44 @@
   right: 0;
   display: grid;
   min-width: 220px;
-  gap: 0.75rem;
-  padding: 0.9rem;
+  gap: 0.4rem;
+  padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
   background: var(--bg-dark-raised);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
-.private-account-dropdown > span {
+.private-account-label {
+  color: var(--white);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.private-account-email {
   overflow-wrap: anywhere;
   color: var(--text-secondary);
   font-size: var(--font-size-private-small);
 }
 
+.private-account-divider {
+  height: 1px;
+  margin: 0.4rem 0;
+  background: var(--border);
+}
+
 .private-account-dropdown .private-gold-button {
-  width: 100%;
+  width: max-content;
+  min-height: 0;
+  height: auto;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.private-account-dropdown .private-gold-button:hover {
+  background: transparent;
+  text-decoration: underline;
 }
 
 .private-area-content {

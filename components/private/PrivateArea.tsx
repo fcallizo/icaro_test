@@ -242,9 +242,9 @@ export function PrivateArea() {
     if (action === 'finish' && !confirmationAccepted) {
       const relatedWeddingEvents = request.type === 'wedding'
         ? [
-            request.fechaPreboda ? 'la preboda' : '',
-            request.fechaPostboda ? 'la postboda' : '',
-          ].filter((event) => event !== '')
+          request.fechaPreboda ? 'la preboda' : '',
+          request.fechaPostboda ? 'la postboda' : '',
+        ].filter((event) => event !== '')
         : [];
       const relatedEventsWarning = relatedWeddingEvents.length === 2
         ? ' También se finalizarán la preboda y la postboda a la vez.'
@@ -348,22 +348,22 @@ export function PrivateArea() {
       tipoDocumentoIdentidad: 'nif',
       ...(type === 'production'
         ? {
-            taxPercent: '0',
-            precioCamara: '0',
-            precioDrone: '0',
-            precioIluminacion: '0',
-            precioSonido: '0',
-            precioFormato: '0',
-            precioPersonalExtra: '0',
-            precioLogistica: '0',
-          }
+          taxPercent: '0',
+          precioCamara: '0',
+          precioDrone: '0',
+          precioIluminacion: '0',
+          precioSonido: '0',
+          precioFormato: '0',
+          precioPersonalExtra: '0',
+          precioLogistica: '0',
+        }
         : {
-            tipoPack: 'boda',
-            precioExtraBoda: '0',
-            descuentoBoda: '0',
-            precioExtraPreboda: '0',
-            precioExtraPostboda: '0',
-          }),
+          tipoPack: 'boda',
+          precioExtraBoda: '0',
+          descuentoBoda: '0',
+          precioExtraPreboda: '0',
+          precioExtraPostboda: '0',
+        }),
     };
 
     setIsChoosingEventType(false);
@@ -605,7 +605,9 @@ export function PrivateArea() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const eventTypePrompt = `¿Qué tipo de evento quieres añadir para el ${selectedDateLabel}?`;
+  const [isOpen, setIsOpen] = useState(false);
 
+  const toggleMenu = () => setIsOpen(!isOpen);
   return (
     <main className="page-shell private-page">
       <div className="grain-layer" />
@@ -619,19 +621,27 @@ export function PrivateArea() {
           <h1>Área privada</h1>
         </div>
         {isAuthenticated ? (
-          <details className="private-account-menu">
-            <summary aria-label="Menú de usuario" title="Menú de usuario">
-              <span className="private-menu-icon" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-            </summary>
-            <div className="private-account-dropdown">
-              <span>{email}</span>
-              <button type="button" className="private-gold-button" onClick={handleLogout}>Cerrar sesión</button>
-            </div>
-          </details>
+          <div className="private-account-menu">
+            <button
+              type="button"
+              onClick={toggleMenu}
+              aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isOpen}
+              className={`hamburger ${isOpen ? 'open' : ''}`}
+            >
+              <span className="line" />
+              <span className="line" />
+              <span className="line" />
+            </button>
+            {isOpen && (
+              <div className="private-account-dropdown">
+                <span className="private-account-label">Sesión iniciada</span>
+                <span className="private-account-email">{email}</span>
+                <div className="private-account-divider" aria-hidden="true" />
+                <button type="button" className="private-gold-button" onClick={handleLogout}>Cerrar sesión</button>
+              </div>
+            )}
+          </div>
         ) : <Link href="/" className="private-back-link">Volver a la web</Link>}
       </header>
 
@@ -686,7 +696,7 @@ export function PrivateArea() {
                 <div className="private-calendar-add-event" role="status">
                   <p>
                     {(selectedDateHasPendingRequest ? ' Ya existe una solicitud pendiente' : 'No hay eventos fijados')
-                    + ` para el día ${selectedDateLabel}.`}
+                      + ` para el día ${selectedDateLabel}.`}
                   </p>
                   <button type="button" className="private-gold-button" onClick={() => setIsChoosingEventType(true)}>
                     Añadir evento
@@ -717,7 +727,7 @@ export function PrivateArea() {
                 </button>
                 <button type="button" role="tab" aria-selected={activeTab === 'events'} className={activeTab === 'events' ? 'private-tab active' : 'private-tab'} onClick={() => setActiveTab('events')}>
                   <span className="private-tab__icon" aria-hidden="true">🤝​​​</span>
-                  ​Colaboradores
+                  Colaboradores
                 </button>
                 {isAdmin && (
                   <button type="button" role="tab" aria-selected={activeTab === 'users'} className={activeTab === 'users' ? 'private-tab active' : 'private-tab'} onClick={() => setActiveTab('users')}>
@@ -817,8 +827,8 @@ export function PrivateArea() {
           title="Añadir evento"
           message={eventCreationWarning ? `${eventCreationWarning} ${eventTypePrompt}` : eventTypePrompt}
           choices={[
-            { label: '🎬 Producción', style:"private-cinema-button", onSelect: () => handleStartCreatingRequest('production') },
-            { label: '💍 Boda', style:"private-wedding-button", onSelect: () => handleStartCreatingRequest('wedding') },
+            { label: '🎬 Producción', style: "private-cinema-button", onSelect: () => handleStartCreatingRequest('production') },
+            { label: '💍 Boda', style: "private-wedding-button", onSelect: () => handleStartCreatingRequest('wedding') },
           ]}
           onCancel={() => setIsChoosingEventType(false)}
           onConfirm={() => setIsChoosingEventType(false)}
