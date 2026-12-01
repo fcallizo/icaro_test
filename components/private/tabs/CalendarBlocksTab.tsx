@@ -22,6 +22,11 @@ export function CalendarBlocksTab({ blocks, selectedDateLabel, busyId, isCreatin
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reason, setReason] = useState('');
+  const [showPastBlocks, setShowPastBlocks] = useState(false);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const pastBlocks = blocks.filter((block) => block.endDate < today);
+  const visibleBlocks = blocks.filter((block) => showPastBlocks || block.endDate >= today);
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -61,6 +66,19 @@ export function CalendarBlocksTab({ blocks, selectedDateLabel, busyId, isCreatin
           </button>
         </form>
 
+        {pastBlocks.length > 0 && (
+          <div className="calendar-block-list-toolbar">
+            <label className="private-calendar-toggle private-filter-toggle">
+              <input
+                type="checkbox"
+                checked={showPastBlocks}
+                onChange={(event) => setShowPastBlocks(event.currentTarget.checked)}
+              />
+              <span className="private-calendar-toggle-track" aria-hidden="true" />
+              <span className="private-calendar-toggle-text">Mostrar bloqueos pasados ({pastBlocks.length})</span>
+            </label>
+          </div>
+        )}
         <div className="calendar-block-list" aria-live="polite">
           {blocks.length === 0 ? (
             <p className="private-empty-state">
@@ -68,7 +86,9 @@ export function CalendarBlocksTab({ blocks, selectedDateLabel, busyId, isCreatin
                 ? `No hay bloqueos que incluyan el ${selectedDateLabel}.`
                 : 'Todavía no hay días bloqueados manualmente.'}
             </p>
-          ) : blocks.map((block) => (
+          ) : visibleBlocks.length === 0 ? (
+            <p className="private-empty-state">No hay bloqueos vigentes. Activa el control para mostrar los periodos pasados.</p>
+          ) : visibleBlocks.map((block) => (
             <article className="calendar-block-row" key={block.id}>
               <div>
                 <strong>{block.startDate === block.endDate ? formatDate(block.startDate) : `${formatDate(block.startDate)} – ${formatDate(block.endDate)}`}</strong>

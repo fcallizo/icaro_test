@@ -277,6 +277,36 @@
   opacity: 0.6;
 }
 
+.private-filter-toggle {
+  margin-left: auto;
+  gap: 0.45rem;
+  color: var(--text-tertiary);
+}
+
+.private-filter-toggle:hover {
+  color: var(--white);
+}
+
+.private-filter-toggle .private-calendar-toggle-track {
+  width: 32px;
+  height: 18px;
+}
+
+.private-filter-toggle .private-calendar-toggle-track::after {
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+}
+
+.private-filter-toggle input:checked + .private-calendar-toggle-track::after {
+  transform: translateX(16px);
+}
+
+.private-filter-toggle .private-calendar-toggle-text {
+  font-size: var(--font-size-private-caption);
+}
+
 .private-workspace {
   margin-top: 1.5rem;
   overflow: hidden;
@@ -680,6 +710,77 @@
   line-height: 1.4;
 }
 
+.private-request-accordion:not(:last-child),
+.private-settings-accordion:not(:last-child),
+.production-material-group:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.private-request-accordion > summary,
+.private-settings-accordion > summary,
+.production-material-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1rem;
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.private-request-accordion > summary::-webkit-details-marker,
+.private-settings-accordion > summary::-webkit-details-marker,
+.production-material-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.private-request-accordion > summary::after,
+.private-settings-accordion > summary::after,
+.production-material-group > summary::after {
+  color: var(--gold);
+  content: "+";
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.private-request-accordion[open] > summary::after,
+.private-settings-accordion[open] > summary::after,
+.production-material-group[open] > summary::after {
+  content: "−";
+}
+
+.private-request-accordion > summary:focus-visible,
+.private-settings-accordion > summary:focus-visible,
+.production-material-group > summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.private-request-accordion .private-tab__title,
+.production-material-group .private-tab__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.private-request-accordion-content {
+  padding: 0 1rem 1rem;
+}
+
+.private-settings-accordion-content {
+  padding: 0 1rem 1rem;
+  h4 {
+    color: var(--gold);
+  }
+}
+
+.private-settings-description {
+  margin: 0.75rem 10px 0;
+  color: var(--text-secondary);
+}
+
 .settings-tab-pannel {
   margin: 25px 10px;
 }
@@ -830,14 +931,12 @@
   opacity: 0.6;
 }
 
-.production-material-group {
-  margin-top: 1.4rem;
+.production-material-group > summary {
+  font-size: var(--font-size-private-body);
 }
 
-.production-material-group h4 {
-  margin-bottom: 0.55rem;
-  color: var(--white);
-  font-size: var(--font-size-private-body);
+.production-material-group-content {
+  padding: 0 1rem 1rem;
 }
 
 .production-material-list {
@@ -902,6 +1001,12 @@
 
 .calendar-block-form .date-input {
   color: var(--white);
+}
+
+.calendar-block-list-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
 }
 
 .calendar-block-list {

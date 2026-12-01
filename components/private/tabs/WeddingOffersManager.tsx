@@ -101,7 +101,6 @@ export function WeddingOffersManager() {
     <section className="wedding-offers-admin">
       <div className="cinema-offers-admin-header">
         <div>
-          <span className="eyebrow">BODAS</span>
           <h4>Extras y álbumes</h4>
           <p>Configura sus descripciones, precios y descuentos. Los borradores no aparecen en la web.</p>
         </div>

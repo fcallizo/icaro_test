@@ -149,7 +149,6 @@ export function CinemaOffersManager() {
     <section className="cinema-offers-admin">
       <div className="cinema-offers-admin-header">
         <div>
-          <span className="eyebrow">CINEMATOGRAFÍA</span>
           <h4>Tarifas y ofertas</h4>
           <p>
             Gestiona los precios que aparecen en la web pública. Las ofertas

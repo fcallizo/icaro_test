@@ -37,25 +37,41 @@ export function PendingTab({ requests, selectedDate, onView }: PendingTabProps) 
   return (
     <div className="private-tab-panel" role="tabpanel">
       <section className="private-request-section">
-        <h2>Eventos Pendientes</h2>
-        <h3>Solicitudes de boda</h3>
-        {pendingWeddings.length ? (
-          <div className="private-notification-grid">
-            {pendingWeddings.map((request) => (
-              <RequestCard key={request.id} request={request} dateConflict={getDateConflict(request)} onView={() => onView(request)} />
-            ))}
+        <h2>Eventos pendientes</h2>
+        <details className="private-request-accordion" open>
+          <summary>
+            <span className="private-tab__title">
+              Solicitudes de boda
+              <span className="private-tab__count">{pendingWeddings.length}</span>
+            </span>
+          </summary>
+          <div className="private-request-accordion-content">
+            {pendingWeddings.length ? (
+              <div className="private-notification-grid">
+                {pendingWeddings.map((request) => (
+                  <RequestCard key={request.id} request={request} dateConflict={getDateConflict(request)} onView={() => onView(request)} />
+                ))}
+              </div>
+            ) : <p className="private-empty-state">No hay solicitudes de boda pendientes.</p>}
           </div>
-        ) : <p className="private-empty-state">No hay solicitudes de boda pendientes.</p>}
-      </section>
-      <section className="private-request-section">
-        <h3>Solicitudes cinematográficas</h3>
-        {pendingProductions.length ? (
-          <div className="private-notification-grid">
-            {pendingProductions.map((request) => (
-              <RequestCard key={request.id} request={request} dateConflict={getDateConflict(request)} onView={() => onView(request)} />
-            ))}
+        </details>
+        <details className="private-request-accordion" open>
+          <summary>
+            <span  className="private-tab__title">
+              Solicitudes cinematográficas
+              <span className="private-tab__count">{pendingProductions.length}</span>
+            </span>
+          </summary>
+          <div className="private-request-accordion-content">
+            {pendingProductions.length ? (
+              <div className="private-notification-grid">
+                {pendingProductions.map((request) => (
+                  <RequestCard key={request.id} request={request} dateConflict={getDateConflict(request)} onView={() => onView(request)} />
+                ))}
+              </div>
+            ) : <p className="private-empty-state">No hay solicitudes de cine pendientes.</p>}
           </div>
-        ) : <p className="private-empty-state">No hay solicitudes de cine pendientes.</p>}
+        </details>
       </section>
     </div>
   );

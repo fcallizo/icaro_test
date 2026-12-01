@@ -42,6 +42,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
   const [success, setSuccess] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [memberToRevoke, setMemberToRevoke] = useState<TeamMember | null>(null);
+  const [showRevoked, setShowRevoked] = useState(false);
 
   const loadManagementData = useCallback(async () => {
     setData(await requestManagement<ManagementData>());
@@ -118,6 +119,8 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
   const memberEvents = (memberId: string) =>
     data.events.filter((managedEvent) => managedEvent.collaboratorIds.includes(memberId));
 
+  const revokedCount = data.members.filter((member) => Boolean(member.revokedAt)).length;
+  const visibleMembers = data.members.filter((member) => showRevoked || !member.revokedAt);
   const editingMember = editingId ? data.members.find((member) => member.id === editingId) ?? null : null;
 
   return (
@@ -165,14 +168,29 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
       </section>
 
       <section className="private-request-section">
-        <h3>Colaboradores</h3>
+        <div className="event-member-list-header">
+          <h3>Colaboradores</h3>
+          {revokedCount > 0 && (
+            <label className="private-calendar-toggle private-filter-toggle event-member-revoked-toggle">
+              <input
+                type="checkbox"
+                checked={showRevoked}
+                onChange={(inputEvent) => setShowRevoked(inputEvent.currentTarget.checked)}
+              />
+              <span className="private-calendar-toggle-track" aria-hidden="true" />
+              <span className="private-calendar-toggle-text">Mostrar revocados ({revokedCount})</span>
+            </label>
+          )}
+        </div>
         {isLoading ? (
           <p className="private-empty-state">Cargando colaboradores...</p>
         ) : data.members.length === 0 ? (
           <p className="private-empty-state">Todavía no hay colaboradores.</p>
+        ) : visibleMembers.length === 0 ? (
+          <p className="private-empty-state">No hay colaboradores activos.</p>
         ) : (
           <div className="event-member-list">
-            {data.members.map((member) => {
+            {visibleMembers.map((member) => {
               const isRevoked = Boolean(member.revokedAt);
               const assigned = memberEvents(member.id);
 

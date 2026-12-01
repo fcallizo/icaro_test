@@ -101,47 +101,56 @@ export function ProductionMaterialsTab({
             </form>
 
             {groupedMaterials.map((group) => (
-              <section className="production-material-group" key={group.value}>
-                <h4>{group.label}</h4>
-                {group.materials.length === 0 ? (
-                  <p className="private-empty-state">No hay materiales en esta categoría.</p>
-                ) : (
-                  <div className="production-material-list">
-                    {group.materials.map((material) => {
-                      const draft = drafts[material.id];
-                      const materialFields = createFormFields({
-                        values: {
-                          name: draft?.name ?? material.name,
-                          basePrice: draft?.basePrice ?? String(material.basePrice ?? ''),
-                        },
-                        idPrefix: `production-material-${material.id}`,
-                        onChange: (field, value) => updateDraft(material, field, value),
-                      });
+              <details className="production-material-group" key={group.value} open>
+                <summary>
+                  <span className="private-tab__title">
+                    {group.label}
+                    <span className="private-tab__count" aria-label={`${group.materials.length} materiales`}>
+                      {group.materials.length}
+                    </span>
+                  </span>
+                </summary>
+                <div className="production-material-group-content">
+                  {group.materials.length === 0 ? (
+                    <p className="private-empty-state">No hay materiales en esta categoría.</p>
+                  ) : (
+                    <div className="production-material-list">
+                      {group.materials.map((material) => {
+                        const draft = drafts[material.id];
+                        const materialFields = createFormFields({
+                          values: {
+                            name: draft?.name ?? material.name,
+                            basePrice: draft?.basePrice ?? String(material.basePrice ?? ''),
+                          },
+                          idPrefix: `production-material-${material.id}`,
+                          onChange: (field, value) => updateDraft(material, field, value),
+                        });
 
-                      return (
-                        <form
-                          className={`production-material-row${material.active ? '' : ' inactive'}`}
-                          key={material.id}
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            void onUpdate(material.id, draft?.name ?? material.name, draft?.basePrice ?? String(material.basePrice ?? ''));
-                          }}
-                        >
-                          <span className="production-material-state">{material.active ? 'Activo' : 'Retirado'}</span>
-                          {materialFields.input('name', 'Nombre', 'text', true, false, false, undefined, 120)}
-                          {materialFields.inputSuffix('basePrice', 'Precio base', false, false, false, '€', 'Sin precio')}
-                          <button type="submit" className="private-gold-button" disabled={busyId === material.id}>
-                            {busyId === material.id ? 'Guardando...' : 'Guardar'}
-                          </button>
-                          <button type="button" className="private-material-toggle" disabled={busyId === material.id} onClick={() => onSetActive(material.id, !material.active)}>
-                            {material.active ? 'Retirar' : 'Reactivar'}
-                          </button>
-                        </form>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
+                        return (
+                          <form
+                            className={`production-material-row${material.active ? '' : ' inactive'}`}
+                            key={material.id}
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              void onUpdate(material.id, draft?.name ?? material.name, draft?.basePrice ?? String(material.basePrice ?? ''));
+                            }}
+                          >
+                            <span className="production-material-state">{material.active ? 'Activo' : 'Retirado'}</span>
+                            {materialFields.input('name', 'Nombre', 'text', true, false, false, undefined, 120)}
+                            {materialFields.inputSuffix('basePrice', 'Precio base', false, false, false, '€', 'Sin precio')}
+                            <button type="submit" className="private-gold-button" disabled={busyId === material.id}>
+                              {busyId === material.id ? 'Guardando...' : 'Guardar'}
+                            </button>
+                            <button type="button" className="private-material-toggle" disabled={busyId === material.id} onClick={() => onSetActive(material.id, !material.active)}>
+                              {material.active ? 'Retirar' : 'Reactivar'}
+                            </button>
+                          </form>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </details>
             ))}
           </>
         )}
