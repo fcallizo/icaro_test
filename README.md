@@ -76,10 +76,12 @@ Los enlaces de equipo funcionan como credenciales personales: quien tenga el enl
 ## Despliegue en Vercel
 
 1. Conecta este repositorio a Vercel.
-2. Define `DATABASE_URL`, `PRIVATE_SESSION_SECRET`, `NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY` y, opcionalmente, `RESEND_FROM` en Vercel.
+2. Define `DATABASE_URL`, `PRIVATE_SESSION_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY` y, opcionalmente, `RESEND_FROM` en Vercel.
 3. Inicializa la base de datos vacía del entorno con `npm run db:init`, verificando que `DATABASE_URL` apunta a la base correcta.
 4. Crea el primer usuario administrador con `scripts/provision-private-user.mjs`, apuntando a esa misma base de datos.
 5. Haz deploy del proyecto.
+
+Vercel ejecuta diariamente `/api/cron/reject-expired-requests` a las 23:01 UTC (00:01 en invierno y 01:01 en verano en Madrid). El endpoint requiere `CRON_SECRET`. Rechaza solicitudes pendientes cuya fecha principal sea anterior al día actual en `Europe/Madrid`; en bodas no usa las fechas de preboda ni postboda para decidir la caducidad. También marca como rechazados los eventos relacionados de preboda y postboda. Esta tarea no envía correos a los clientes.
 
 ## Estructura principal
 

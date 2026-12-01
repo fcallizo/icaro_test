@@ -493,7 +493,7 @@ span.nav-label>a {
   width: 32%;
   height: auto;
   top: 57%;
-  left: 52%;
+  left: 51%;
   transform: translate(-50%, -50%) scale(1);
   z-index: 2;
   /* Brillo suave para acompañar la iluminación del fondo */
