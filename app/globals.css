@@ -942,14 +942,20 @@ span.nav-label>a {
 }
 
 .gestion-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
   align-items: center;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .img-card-div {
-  padding: 5px 10px;
-  max-width: 65vw;
+  width: 100%;
+}
+
+.img-card-div img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
 }
 
 
@@ -998,6 +1004,28 @@ span.nav-label>a {
   align-items: stretch;
 }
 
+@media (min-width: 981px) and (max-width: 1250px) {
+  .cinema-pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cinema-pricing-grid > .cinema-price-card:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 980px) {
+  .cinema-pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cinema-pricing-grid > .cinema-price-card:last-child:nth-child(odd):not(:first-child) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 18px) / 2);
+  }
+}
+
 /* Tarjeta individual */
 
 .cinema-price-card {
@@ -1005,7 +1033,7 @@ span.nav-label>a {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 28px 22px 24px;
+  padding: 37px 22px 24px;
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: 14px;
   background: rgba(128, 128, 128, 0.04);
@@ -1088,10 +1116,10 @@ span.nav-label>a {
   padding: 6px 10px;
   border-radius: 5px;
 
-  background: var(--gold);
+  background: var(--gold-dark);
   color: var(--white);
 
-  font-size: var(--font-size-caption);
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -2250,7 +2278,14 @@ input[type="time"] {
   }
 
   .gestion-card {
-    display: inline;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .gestion-card > div:last-child {
+    width: 100%;
+    max-width: 680px;
+    justify-self: center;
   }
 
   .process-strip {
