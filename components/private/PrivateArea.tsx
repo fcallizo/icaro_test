@@ -581,7 +581,7 @@ export function PrivateArea() {
     : requests;
   const visibleCalendarBlocks = selectedDate
     ? calendarBlocks.filter((block) => block.startDate <= selectedDate && block.endDate >= selectedDate)
-    : calendarBlocks.filter((block) => block.endDate >= getTodayInMadrid());
+    : calendarBlocks;
   const pendingCount = visibleRequests.filter((request) => request.status === 'pending').length;
   const confirmedCount = visibleRequests.filter((request) => request.status === 'confirmed').length;
   const selectedDateLabel = selectedDate
@@ -712,7 +712,7 @@ export function PrivateArea() {
                 </button>
                 <button type="button" role="tab" aria-selected={activeTab === 'blocks'} className={activeTab === 'blocks' ? 'private-tab active' : 'private-tab'} onClick={() => setActiveTab('blocks')}>
                   <span className="private-tab__icon" aria-hidden="true">🚫​</span>
-                  Inactividad <span className="private-tab__count">{visibleCalendarBlocks.length}</span>
+                  Inactividad <span className="private-tab__count">{visibleCalendarBlocks.filter((block) => block.endDate >= getTodayInMadrid()).length}</span>
                 </button>
                 <button type="button" role="tab" aria-selected={activeTab === 'settings'} className={activeTab === 'settings' ? 'private-tab active' : 'private-tab'} onClick={() => setActiveTab('settings')}>
                   <span className="private-tab__icon" aria-hidden="true">⚙️​​</span>
