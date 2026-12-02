@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AvailabilityCalendar, CalendarRequest } from '@/components/common/AvailabilityCalendar';
 import { eventTypeLabel, RUTA_LOGO_ALAS } from '@/lib/properties';
+import { formatDateOnlyInMadrid } from '@/lib/date-time';
 
 type AssignedEvent = {
   id: string;
@@ -135,7 +136,7 @@ function EventCard({ event }: { event: AssignedEvent }) {
           <h3>{event.clientName}</h3>
         </div>
         <time dateTime={event.date}>
-          {new Date(`${event.date}T00:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+          {formatDateOnlyInMadrid(event.date, { day: 'numeric', month: 'long', year: 'numeric' })}
         </time>
       </div>
 
@@ -229,7 +230,7 @@ export function TeamCalendar({ token }: { token: string }) {
               onDateSelect={setSelectedDate}
             />
             <div className="team-calendar-list-heading">
-              <h2>{selectedDate ? `Trabajos para el día ${new Date(`${selectedDate}T00:00:00`).toLocaleDateString('es-ES')}` : 'Todos tus trabajos'}</h2>
+              <h2>{selectedDate ? `Trabajos para el día ${formatDateOnlyInMadrid(selectedDate)}` : 'Todos tus trabajos'}</h2>
               {selectedDate && <button type="button" onClick={() => setSelectedDate(null)}>Ver todos</button>}
             </div>
             {visibleEvents.length === 0 ? (

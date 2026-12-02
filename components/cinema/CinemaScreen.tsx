@@ -19,6 +19,7 @@ type CinemaScreenProps = {
   setProductionForm: Dispatch<SetStateAction<ReserveProductionForm>>;
   requests: CalendarRequest[];
   blockedRanges: CalendarBlockRange[];
+  availabilityError: string | null;
   cinemaPrices: CinemaPrice[],
   unifyCalendars: boolean;
   isSubmitting: boolean;
@@ -33,6 +34,7 @@ export function CinemaScreen({
   cinemaPrices,
   requests,
   blockedRanges,
+  availabilityError,
   unifyCalendars,
   isSubmitting,
   onProductionSubmit,
@@ -77,6 +79,7 @@ export function CinemaScreen({
             setProductionForm={setProductionForm}
             requests={requests}
             blockedRanges={blockedRanges}
+            availabilityError={availabilityError}
             unifyCalendars={unifyCalendars}
             isSubmitting={isSubmitting}
             onProductionSubmit={onProductionSubmit}

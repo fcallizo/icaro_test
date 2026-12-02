@@ -51,6 +51,7 @@ export default function HomePage() {
   const [productionForm, setProductionForm] = useState(initialProductionForm);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [blockedRanges, setBlockedRanges] = useState<CalendarBlockRange[]>([]);
+  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
   const [unifyCalendars, setUnifyCalendars] = useState(false);
   const [weddingPrices, setWeddingPrices] = useState<WeddingPrices>(DEFAULT_WEDDING_PRICES);
   const [cinemaPrices, setCinemaPrices] = useState<CinemaPrice[]>(DEFAULT_CINEMA_PRICES);
@@ -62,7 +63,16 @@ export default function HomePage() {
     const loadRequests = async () => {
       try {
         const response = await fetch('/api/requests');
+        if (!response.ok) {
+          throw new Error('La solicitud de disponibilidad no se completó.');
+        }
+
         const data = await response.json();
+        if (data.dbConfigured !== true) {
+          setAvailabilityError('No se pudo cargar la disponibilidad. El calendario puede no estar actualizado; recarga la página antes de elegir una fecha.');
+          return;
+        }
+
         if (Array.isArray(data.requests)) {
           setRequests(data.requests);
         }
@@ -73,8 +83,10 @@ export default function HomePage() {
         if (data.weddingPrices) setWeddingPrices(data.weddingPrices as WeddingPrices);
         if (data.cinemaPrices) setCinemaPrices(data.cinemaPrices as CinemaPrice[]);
         if (Array.isArray(data.weddingOffers)) setWeddingOffers(data.weddingOffers as WeddingOffer[]);
+        setAvailabilityError(null);
       } catch (error) {
         console.warn('No se pudieron cargar las solicitudes:', error);
+        setAvailabilityError('No se pudo cargar la disponibilidad. El calendario puede no estar actualizado; recarga la página antes de elegir una fecha.');
       }
     };
 
@@ -158,6 +170,7 @@ export default function HomePage() {
           setProductionForm={setProductionForm}
           requests={requests}
           blockedRanges={blockedRanges}
+          availabilityError={availabilityError}
           cinemaPrices={cinemaPrices}
           unifyCalendars={unifyCalendars}
           isSubmitting={isSubmitting}
@@ -177,6 +190,7 @@ export default function HomePage() {
         setWeddingForm={setWeddingForm}
         requests={requests}
         blockedRanges={blockedRanges}
+        availabilityError={availabilityError}
         unifyCalendars={unifyCalendars}
         weddingPrices={weddingPrices}
         weddingOffers={weddingOffers}

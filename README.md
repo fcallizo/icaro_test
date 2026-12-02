@@ -32,7 +32,7 @@ node scripts/provision-private-user.mjs
 
 Para convertir la cuenta inicial existente en administrador sin cambiar su contraseña, define `PROVISION_USERNAME` con el nombre actual exacto de esa cuenta, `PROVISION_EMAIL` con el correo que usará para acceder y `PROVISION_IS_ADMIN=true`; deja `PROVISION_PASSWORD` sin definir. El script actualiza el correo y promociona la cuenta, conservando su contraseña. Si se define `PROVISION_PASSWORD`, también la reemplaza. `PROVISION_NOTIFICATIONS` (0–3) es opcional.
 
-Las invitaciones y recuperaciones envían enlaces de un solo uso (24 horas para invitaciones y 1 hora para recuperación). Configura Resend con `RESEND_API_KEY` y, opcionalmente, `RESEND_FROM`, además de `NEXT_PUBLIC_APP_URL` con la URL pública canónica de la aplicación.
+Las invitaciones y recuperaciones envían enlaces de un solo uso (24 horas para invitaciones y 1 hora para recuperación). Configura Resend con `RESEND_API_KEY` y, opcionalmente, `RESEND_FROM`, además de `NEXT_PUBLIC_APP_URL` con la URL pública canónica de la aplicación. La recuperación mantiene una respuesta genérica para no revelar si el correo existe; sus errores internos generan el evento JSON `private_password_reset_failure` en los logs, con `stage` y `requestId` pero sin incluir el correo. Configura una alerta en Vercel o en tu proveedor de logs para ese evento. `GET /api/health` solo comprueba que la aplicación responde; no valida el servicio de correo.
 
 ## Desarrollo local
 

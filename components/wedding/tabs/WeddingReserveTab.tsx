@@ -6,12 +6,14 @@ import { ContactPanel } from '@/components/common/ContactPanel';
 import { createFormFields } from '@/components/common/FormFields';
 import { RequestHoneypot } from '@/components/common/RequestHoneypot';
 import { PACK_OPTIONS, ReserveWeddingForm } from '@/lib/wedding-form';
+import { getTodayInMadrid } from '@/lib/date-time';
 
 type WeddingReserveTabProps = {
   weddingForm: ReserveWeddingForm;
   setWeddingForm: Dispatch<SetStateAction<ReserveWeddingForm>>;
   requests: CalendarRequest[];
   blockedRanges: CalendarBlockRange[];
+  availabilityError: string | null;
   unifyCalendars: boolean;
   isSubmitting: boolean;
   onWeddingSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
@@ -22,12 +24,12 @@ export function WeddingReserveTab({
   setWeddingForm,
   requests,
   blockedRanges,
+  availabilityError,
   unifyCalendars,
   isSubmitting,
   onWeddingSubmit,
 }: WeddingReserveTabProps) {
-  const today = new Date();
-  const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const minDate = getTodayInMadrid();
   const { input, inputPhone, textarea, select } = createFormFields({
     values: weddingForm,
     idPrefix: 'wedding-reserve',
@@ -46,6 +48,7 @@ export function WeddingReserveTab({
       </div>
       <div className="reservation-layout">
         <div>
+          {availabilityError && <p className="availability-load-error" role="alert">{availabilityError}</p>}
           <AvailabilityCalendar
             title="Calendario de Disponibilidad"
             requests={requests}

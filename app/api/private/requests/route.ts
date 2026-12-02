@@ -5,6 +5,7 @@ import { sendRequestDecisionNotification } from '@/lib/request-notifications';
 import { setNullValue } from '@/lib/properties';
 import { isValidIdentityDocument, normalizeSpanishTaxId } from '@/lib/spanish-tax-id';
 import type { IdentityDocumentType } from '@/lib/spanish-tax-id';
+import { MADRID_TIME_ZONE } from '@/lib/date-time';
 
 type RequestType = 'wedding' | 'production';
 
@@ -131,7 +132,7 @@ export async function GET(request: NextRequest) {
           WHERE e2.type = 'wedding' 
             AND (
               COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) = -1
-              OR e2.event_date::DATE > CURRENT_DATE -
+              OR e2.event_date::DATE > (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE})::DATE -
                 (COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) * INTERVAL '1 month')
             )
             AND e2.status in ('finished', 'rejected')
@@ -168,7 +169,7 @@ export async function GET(request: NextRequest) {
           WHERE e2.type = 'production' 
             AND (
               COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) = -1
-              OR e2.event_date::DATE > CURRENT_DATE -
+              OR e2.event_date::DATE > (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE})::DATE -
                 (COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) * INTERVAL '1 month')
             )
             AND e2.status in ('finished', 'rejected')
@@ -233,7 +234,7 @@ export async function POST(request: NextRequest) {
   const createdEvents = requestType === 'wedding'
     ? await sql`
       WITH current_year AS MATERIALIZED (
-        SELECT EXTRACT(YEAR FROM CURRENT_DATE)::INTEGER AS year
+        SELECT EXTRACT(YEAR FROM (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE}))::INTEGER AS year
       ), allocation AS (
         INSERT INTO annual_budget_counters (year, last_number)
         SELECT year, 1 FROM current_year
@@ -289,7 +290,7 @@ export async function POST(request: NextRequest) {
     `
     : await sql`
       WITH current_year AS MATERIALIZED (
-        SELECT EXTRACT(YEAR FROM CURRENT_DATE)::INTEGER AS year
+        SELECT EXTRACT(YEAR FROM (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE}))::INTEGER AS year
       ), allocation AS (
         INSERT INTO annual_budget_counters (year, last_number)
         SELECT year, 1 FROM current_year
@@ -537,7 +538,7 @@ export async function PATCH(request: NextRequest) {
   const result: Array<Record<string, unknown>> = isConfirming
     ? await sql`
       WITH current_year AS MATERIALIZED (
-        SELECT EXTRACT(YEAR FROM CURRENT_DATE)::INTEGER AS year
+        SELECT EXTRACT(YEAR FROM (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE}))::INTEGER AS year
       ), candidate AS MATERIALIZED (
         SELECT id, type, event_date, budget_id
         FROM events

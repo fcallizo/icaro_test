@@ -1243,6 +1243,23 @@ span.nav-label>a {
   gap: 2rem;
 }
 
+.availability-load-error {
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgba(255, 138, 138, 0.35);
+  border-left: 3px solid var(--priv-error-soft);
+  border-radius: 8px;
+  background: rgba(255, 85, 85, 0.1);
+  color: var(--white);
+}
+
+.weddings-mode .availability-load-error {
+  border-color: rgba(132, 32, 41, 0.2);
+  border-left-color: #842029;
+  background: #fff0f0;
+  color: #842029;
+}
+
 .contact-panel {
   margin-top: 1.5rem !important;
 

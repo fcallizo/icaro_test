@@ -1,4 +1,5 @@
 import type { PrivateRequest } from '@/lib/private-types';
+import { MADRID_TIME_ZONE } from '@/lib/date-time';
 
 type HistoryTone = 'received' | 'accepted' | 'rejected' | 'finished';
 
@@ -9,7 +10,7 @@ function formatTimestamp(value: string) {
   return new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
     timeStyle: 'short',
-    timeZone: 'Europe/Madrid',
+    timeZone: MADRID_TIME_ZONE,
   }).format(date);
 }
 

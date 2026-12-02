@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CalendarBlockRange } from '@/lib/private-types';
 import { EventType, PageTheme } from '@/lib/properties';
+import { formatDateOnlyInMadrid, getTodayInMadrid } from '@/lib/date-time';
 
 export type CalendarRequest = {
   type: EventType;
@@ -35,12 +36,19 @@ export function AvailabilityCalendar({
   selectedDate = null,
   onDateSelect,
 }: AvailabilityCalendarProps) {
-  const [displayedMonth, setDisplayedMonth] = useState(() => new Date());
+  const [displayedMonth, setDisplayedMonth] = useState(() => {
+    const [year, month] = getTodayInMadrid().split('-').map(Number);
+    return new Date(year, month - 1, 1);
+  });
+  const today = getTodayInMadrid();
   const year = displayedMonth.getFullYear();
   const month = displayedMonth.getMonth();
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const monthLabel = displayedMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  const monthLabel = formatDateOnlyInMadrid(
+    `${year}-${String(month + 1).padStart(2, '0')}-01`,
+    { month: 'long', year: 'numeric' },
+  );
   const isIncludedRequest = (request: CalendarRequest) => !requestTypes
     || requestTypes.includes(request.type)
     || (['prewedding', 'postwedding'].includes(request.type) && requestTypes.includes('wedding'));
@@ -110,13 +118,10 @@ export function AvailabilityCalendar({
               const endDate = range.endDate.slice(0, 10);
               return date >= startDate && date <= endDate;
             });
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
             const isBooked = bookedDates.has(date) || isManuallyBlocked;
             const isPending = !isBooked && pendingDates.has(date);
             const isFinished = finishedDates.has(date);
-            const isPassed = new Date(date) < today; 
+            const isPassed = date < today;
             const dayClass = getDayClass({ isBooked, isPending, isFinished, isPassed });
             const dayTitle = isBooked
               ? isManuallyBlocked && !bookedDates.has(date)
@@ -128,7 +133,7 @@ export function AvailabilityCalendar({
             const selectedClass = isSelected ? ' selected' : '';
 
             if (onDateSelect) {
-              const fullDateLabel = new Date(year, month, day).toLocaleDateString('es-ES', {
+              const fullDateLabel = formatDateOnlyInMadrid(date, {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'long',

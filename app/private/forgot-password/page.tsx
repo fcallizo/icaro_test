@@ -19,8 +19,16 @@ export default function ForgotPasswordPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo procesar la solicitud.');
+      const responseBody: unknown = await response.json().catch(() => null);
+      const data = typeof responseBody === 'object' && responseBody !== null
+        ? responseBody as Record<string, unknown>
+        : {};
+      if (!response.ok) {
+        throw new Error(typeof data.error === 'string' ? data.error : 'No se pudo procesar la solicitud. Inténtalo más tarde.');
+      }
+      if (typeof data.message !== 'string') {
+        throw new Error('No se pudo procesar la solicitud. Inténtalo más tarde.');
+      }
       setToast({ message: data.message, tone: 'success' });
     } catch (submitError) {
       setToast({ message: submitError instanceof Error ? submitError.message : 'No se pudo procesar la solicitud.', tone: 'error' });
@@ -35,7 +43,7 @@ export default function ForgotPasswordPage() {
       <section className="private-account-card">
         <span className="eyebrow">ÁREA PRIVADA</span>
         <h1>Restablecer contraseña</h1>
-        <p>Introduce el correo de tu cuenta. Si está registrado, recibirás un enlace para establecer una nueva contraseña.</p>
+        <p>Introduce el correo de tu cuenta. Si está asociado a una cuenta, recibirás instrucciones para establecer una nueva contraseña. Revisa también la carpeta de spam.</p>
         <form className="private-login-form" onSubmit={handleSubmit}>
           <label htmlFor="reset-email">Correo electrónico</label>
           <input

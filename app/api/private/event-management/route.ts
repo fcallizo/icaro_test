@@ -162,6 +162,10 @@ export async function PATCH(request: NextRequest) {
   }
 
   if (action === 'rotate') {
+    if (!(await isAdmin(request))) {
+      return NextResponse.json({ error: 'No autorizado.' }, { status: 403 });
+    }
+
     const memberId = 'memberId' in payload ? payload.memberId : undefined;
     if (!isUuid(memberId)) {
       return NextResponse.json({ error: 'El colaborador no es válido.' }, { status: 400 });

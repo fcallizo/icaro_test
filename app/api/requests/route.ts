@@ -7,6 +7,7 @@ import { consumeRateLimitBuckets, createRateLimitBucket } from '@/lib/rate-limit
 import { sendRequestNotification, sendRequestWeddingNotification } from '@/lib/request-notifications';
 import { DEFAULT_WEDDING_PRICES, PACK_OPTIONS, readWeddingPrices } from '@/lib/wedding-form';
 import { DEFAULT_CINEMA_PRICES, CinemaPrice } from '@/lib/cinema-forms';
+import { getTodayInMadrid } from '@/lib/date-time';
 
 const MAX_REQUEST_BODY_BYTES = 16 * 1024;
 const REQUEST_RATE_LIMIT = { maxAttempts: 5, windowSeconds: 900, cooldownSeconds: 900 };
@@ -101,10 +102,6 @@ function isValidDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
-function getTodayInMadrid() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
 }
 
 function getClientIp(request: NextRequest) {

@@ -1,5 +1,6 @@
 import { type SubmitEvent, useState } from 'react';
 import { CalendarBlock } from '@/lib/private-types';
+import { formatDateOnlyInMadrid, getTodayInMadrid } from '@/lib/date-time';
 
 type CalendarBlocksTabProps = {
   blocks: CalendarBlock[];
@@ -11,7 +12,7 @@ type CalendarBlocksTabProps = {
 };
 
 function formatDate(date: string) {
-  return new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString('es-ES', {
+  return formatDateOnlyInMadrid(date, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -23,8 +24,7 @@ export function CalendarBlocksTab({ blocks, selectedDateLabel, busyId, isCreatin
   const [endDate, setEndDate] = useState('');
   const [reason, setReason] = useState('');
   const [showPastBlocks, setShowPastBlocks] = useState(false);
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const today = getTodayInMadrid();
   const pastBlocks = blocks.filter((block) => block.endDate < today);
   const visibleBlocks = blocks.filter((block) => showPastBlocks || block.endDate >= today);
 

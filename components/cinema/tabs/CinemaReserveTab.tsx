@@ -6,12 +6,14 @@ import { ContactPanel } from '@/components/common/ContactPanel';
 import { ReserveProductionForm } from '@/lib/cinema-forms';
 import { createFormFields } from '@/components/common/FormFields';
 import { RequestHoneypot } from '@/components/common/RequestHoneypot';
+import { getTodayInMadrid } from '@/lib/date-time';
 
 type CinemaReserveTabProps = {
   productionForm: ReserveProductionForm;
   setProductionForm: Dispatch<SetStateAction<ReserveProductionForm>>;
   requests: CalendarRequest[];
   blockedRanges: CalendarBlockRange[];
+  availabilityError: string | null;
   unifyCalendars: boolean;
   isSubmitting: boolean;
   onProductionSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
@@ -22,12 +24,12 @@ export function CinemaReserveTab({
   setProductionForm,
   requests,
   blockedRanges,
+  availabilityError,
   unifyCalendars,
   isSubmitting,
   onProductionSubmit,
 }: CinemaReserveTabProps) {
-  const today = new Date();
-  const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const minDate = getTodayInMadrid();
   const { input, inputPhone, textarea, inputSuffix } = createFormFields({
     values: productionForm,
     idPrefix: 'wedding-reserve',
@@ -47,6 +49,7 @@ export function CinemaReserveTab({
 
       <div className="reservation-layout">
         <div>
+          {availabilityError && <p className="availability-load-error" role="alert">{availabilityError}</p>}
           <AvailabilityCalendar
             title="Calendario de Producción"
             requests={requests}

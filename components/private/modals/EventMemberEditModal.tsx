@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { eventTypeLabel, type EventType } from '@/lib/properties';
+import { formatDateOnlyInMadrid, MADRID_TIME_ZONE } from '@/lib/date-time';
 
 import {
   PrivateModalShell,
@@ -37,6 +38,7 @@ export type ManagedEvent = {
 export type EventMemberEditModalProps = {
   member: TeamMember;
   events: ManagedEvent[];
+  isAdmin: boolean;
   apiEndpoint?: string;
   onClose: () => void;
   /** `link` solo llega cuando se ha renovado el enlace. */
@@ -58,17 +60,19 @@ function setToArray<T>(set: Set<T>): T[] {
 }
 
 function formatDate(date: string) {
-  const parsed = new Date(`${date}T00:00:00`);
-  return Number.isNaN(parsed.getTime())
-    ? date
-    : parsed.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+  return formatDateOnlyInMadrid(date, { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function formatDateTime(value: string) {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime())
     ? '—'
-    : parsed.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+    : new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      timeZone: MADRID_TIME_ZONE,
+    }).format(parsed);
 }
 
 /* --- Componente ---------------------------------------------------------- */
@@ -76,6 +80,7 @@ function formatDateTime(value: string) {
 export function EventMemberEditModal({
   member,
   events,
+  isAdmin,
   apiEndpoint = '/api/private/event-management',
   onClose,
   onSaved,
@@ -317,37 +322,41 @@ export function EventMemberEditModal({
         </div>
       </div>
 
-      <div className="eem__section-title">
-        <h6>Enlace personal</h6>
-        <button
-          type="button"
-          className="eem__ghost"
-          onClick={() => {
-            setPendingRotate((current) => !current);
-            setError('');
-          }}
-        >
-          {pendingRotate ? 'Cancelar renovación' : 'Renovar enlace'}
-        </button>
-      </div>
+      {isAdmin && (
+        <>
+          <div className="eem__section-title">
+            <h6>Enlace personal</h6>
+            <button
+              type="button"
+              className="eem__ghost"
+              onClick={() => {
+                setPendingRotate((current) => !current);
+                setError('');
+              }}
+            >
+              {pendingRotate ? 'Cancelar renovación' : 'Renovar enlace'}
+            </button>
+          </div>
 
-      {pendingRotate ? (
-        <div className="eem__pending">
-          <span>
-            Al guardar se generará un enlace nuevo y <strong>el actual dejará de funcionar</strong>{' '}
-            para {member.name}.
-          </span>
-          <button type="button" onClick={() => setPendingRotate(false)}>
-            Descartar
-          </button>
-        </div>
-      ) : (
-        <div className="eem__link-box">
-          <p>
-            Renueva el enlace si se ha compartido con alguien equivocado o si el colaborador ha
-            cambiado de correo. Los cambios de eventos se aplican sin generar uno nuevo.
-          </p>
-        </div>
+          {pendingRotate ? (
+            <div className="eem__pending">
+              <span>
+                Al guardar se generará un enlace nuevo y <strong>el actual dejará de funcionar</strong>{' '}
+                para {member.name}.
+              </span>
+              <button type="button" onClick={() => setPendingRotate(false)}>
+                Descartar
+              </button>
+            </div>
+          ) : (
+            <div className="eem__link-box">
+              <p>
+                Renueva el enlace si se ha compartido con alguien equivocado o si el colaborador ha
+                cambiado de correo. Los cambios de eventos se aplican sin generar uno nuevo.
+              </p>
+            </div>
+          )}
+        </>
       )}
     </PrivateModalShell>
   );

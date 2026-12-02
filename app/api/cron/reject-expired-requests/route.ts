@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
+import { MADRID_TIME_ZONE } from '@/lib/date-time';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
       WHERE type IN ('wedding', 'production')
         AND status = 'pending'
         AND event_date IS NOT NULL
-        AND event_date::DATE < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Madrid')::DATE
+        AND event_date::DATE < (CURRENT_TIMESTAMP AT TIME ZONE ${MADRID_TIME_ZONE})::DATE
       RETURNING id, type, event_date
     ), rejected_related_events AS (
       UPDATE events child

@@ -19,6 +19,7 @@ type WeddingScreenProps = {
   setWeddingForm: Dispatch<SetStateAction<ReserveWeddingForm>>;
   requests: CalendarRequest[];
   blockedRanges: CalendarBlockRange[];
+  availabilityError: string | null;
   unifyCalendars: boolean;
   weddingPrices: WeddingPrices;
   weddingOffers: WeddingOffer[];
@@ -33,6 +34,7 @@ export function WeddingScreen({
   setWeddingForm,
   requests,
   blockedRanges,
+  availabilityError,
   unifyCalendars,
   weddingPrices,
   weddingOffers,
@@ -80,6 +82,7 @@ export function WeddingScreen({
             setWeddingForm={setWeddingForm}
             requests={requests}
             blockedRanges={blockedRanges}
+            availabilityError={availabilityError}
             unifyCalendars={unifyCalendars}
             isSubmitting={isSubmitting}
             onWeddingSubmit={onWeddingSubmit}

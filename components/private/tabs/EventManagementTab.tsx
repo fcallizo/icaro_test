@@ -238,6 +238,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
           key={editingMember.id}
           member={editingMember}
           events={data.events}
+          isAdmin={isAdmin}
           onClose={() => setEditingId(null)}
           onSaved={async (message, extra) => {
             setEditingId(null);

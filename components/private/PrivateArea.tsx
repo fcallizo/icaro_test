@@ -16,6 +16,7 @@ import { AdminUsersTab } from '@/components/private/tabs/AdminUsersTab';
 import { ConfirmationDialog } from '@/components/private/ConfirmationDialog';
 import { eventTypeLabel, RUTA_LOGO_ALAS } from '@/lib/properties';
 import PasswordField from '../common/PasswordField';
+import { formatDateOnlyInMadrid, getTodayInMadrid } from '@/lib/date-time';
 
 async function getPrivateRequests() {
   const response = await fetch('/api/private/requests', { cache: 'no-store' });
@@ -584,7 +585,7 @@ export function PrivateArea() {
   const pendingCount = visibleRequests.filter((request) => request.status === 'pending').length;
   const confirmedCount = visibleRequests.filter((request) => request.status === 'confirmed').length;
   const selectedDateLabel = selectedDate
-    ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? formatDateOnlyInMadrid(selectedDate, { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
   const selectedDateHasConfirmedOrFinishedEvent = selectedDate
     ? requests.some((request) => (request.status === 'confirmed' || request.status === 'finished')
@@ -602,8 +603,7 @@ export function PrivateArea() {
       : '',
     selectedDateIsBlocked ? 'Esta fecha está marcada como no disponible.' : '',
   ].filter(Boolean).join(' ');
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = getTodayInMadrid();
   const eventTypePrompt = `¿Qué tipo de evento quieres añadir para el ${selectedDateLabel}?`;
   const [isOpen, setIsOpen] = useState(false);
 
@@ -692,7 +692,7 @@ export function PrivateArea() {
                 selectedDate={selectedDate}
                 onDateSelect={setSelectedDate}
               />
-              {selectedDate && (new Date(selectedDate) > today && !selectedDateHasConfirmedOrFinishedEvent && !selectedDateIsBlocked) && (
+              {selectedDate && (selectedDate >= today && !selectedDateHasConfirmedOrFinishedEvent && !selectedDateIsBlocked) && (
                 <div className="private-calendar-add-event" role="status">
                   <p>
                     {(selectedDateHasPendingRequest ? ' Ya existe una solicitud pendiente' : 'No hay eventos fijados')
