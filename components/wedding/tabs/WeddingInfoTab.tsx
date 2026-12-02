@@ -77,8 +77,8 @@ export function WeddingInfoTab({ prices, offers, onReserve }: WeddingInfoTabProp
           <p> Precios por servicio. ¡Combinadlos y ahorrad! </p>
         </div>
 
-        <div className="cards-grid">
-          <div className="booking-form combo-card wedding-panel">
+        <div className="cards-grid wedding-pricing-grid">
+          <div className="booking-form combo-card wedding-panel wedding-pricing-prewedding">
             <div className="card-title">Pre-boda <span className="popular-tag complement-tag">Complemento</span></div>
             <div className="price-row">
               <div className='price-text'>
@@ -106,7 +106,7 @@ export function WeddingInfoTab({ prices, offers, onReserve }: WeddingInfoTabProp
             </div>
           </div>
 
-          <div className="booking-form combo-card featured wedding-panel">
+          <div className="booking-form combo-card featured wedding-panel wedding-pricing-wedding">
             <div className="card-title">Boda</div>
             <div className="price-row">
               <div className='price-text'>
@@ -134,7 +134,7 @@ export function WeddingInfoTab({ prices, offers, onReserve }: WeddingInfoTabProp
             </div>
           </div>
 
-          <div className="booking-form combo-card wedding-panel">
+          <div className="booking-form combo-card wedding-panel wedding-pricing-postwedding">
             <div className="card-title">Post-boda <span className="popular-tag complement-tag">Complemento</span></div>
             <div className="price-row">
               <div className='price-text'>

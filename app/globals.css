@@ -1156,6 +1156,32 @@ span.nav-label>a {
   margin-bottom: 2.5rem;
 }
 
+.wedding-pricing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "prewedding wedding postwedding";
+}
+
+.wedding-pricing-prewedding {
+  grid-area: prewedding;
+}
+
+.wedding-pricing-wedding {
+  grid-area: wedding;
+}
+
+.wedding-pricing-postwedding {
+  grid-area: postwedding;
+}
+
+@media (max-width: 1050px) and (min-width: 601px) {
+  .wedding-pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "wedding wedding"
+      "prewedding postwedding";
+  }
+}
+
 .info-card {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.03), transparent 60%), var(--bg-dark-raised);
   border: 1px solid var(--border);
@@ -2266,6 +2292,14 @@ input[type="time"] {
 }
 
 @media (max-width: 600px) {
+  .wedding-pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "wedding"
+      "prewedding"
+      "postwedding";
+  }
+
   .main-nav {
     gap: 1.2rem;
   }
