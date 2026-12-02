@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { WeddingPrices } from '@/lib/wedding-form';
 import { createFormFields } from '@/components/common/FormFields';
 import { CinemaOffersManager } from '@/components/private/tabs/CinemaOffersManager';
@@ -56,7 +56,7 @@ export function SettingsTab({
     emptyOption: 'Seleccionar...',
   });
 
-  const savePrices = (event: FormEvent<HTMLFormElement>) => {
+  const savePrices = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const prices = Object.fromEntries(
       Object.entries(draft).map(([key, value]) => [key, Number(value)]),

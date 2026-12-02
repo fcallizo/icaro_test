@@ -1,4 +1,4 @@
-import { Dispatch, FormEvent, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction, SubmitEvent } from 'react';
 import { AvailabilityCalendar, CalendarRequest } from '@/components/common/AvailabilityCalendar';
 import { PrivacyFormNotice } from '@/components/common/PrivacyFormNotice';
 import { CalendarBlockRange } from '@/lib/private-types';
@@ -14,7 +14,7 @@ type WeddingReserveTabProps = {
   blockedRanges: CalendarBlockRange[];
   unifyCalendars: boolean;
   isSubmitting: boolean;
-  onWeddingSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onWeddingSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 };
 
 export function WeddingReserveTab({

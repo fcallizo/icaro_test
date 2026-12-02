@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type FormEvent,
+  type SubmitEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -77,7 +77,7 @@ export type PrivateModalShellProps = {
   children: ReactNode;
   onClose: () => void;
   /** Si se define, el cuerpo + el pie van dentro de un <form> y ⌘/Ctrl+S lo envía. */
-  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
   submitLabel?: ReactNode;
   /** Sustituye los botones del pie por los tuyos. */
   footerActions?: ReactNode;

@@ -1,13 +1,13 @@
 'use client';
 
-import { FormEvent, ReactNode } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 import { PrivateRequestUpdate, RequestDetailsModalProps } from '@/lib/private-types';
 import { PrivateModalShell } from '../PrivateModalShell';
 import { RequestHistoryTimeline } from './RequestHistoryTimeline';
 
 type RequestDetailsModalFrameProps = Omit<RequestDetailsModalProps, 'onSave'> & {
   title: string;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   values: PrivateRequestUpdate;
   isDirty: boolean;
   canConfirm?: boolean;

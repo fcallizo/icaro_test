@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { type SubmitEvent, useCallback, useEffect, useState } from 'react';
 import { ConfirmationDialog } from '@/components/private/ConfirmationDialog';
 import { StatusToast, StatusToastTone } from '@/components/common/StatusToast';
 import { PageTheme } from '@/lib/properties';
@@ -49,7 +49,7 @@ export function AdminUsersTab() {
     };
   }, []);
 
-  const handleInvite = async (event: FormEvent<HTMLFormElement>) => {
+  const handleInvite = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsInviting(true);
     try {

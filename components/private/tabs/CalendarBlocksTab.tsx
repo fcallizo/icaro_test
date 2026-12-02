@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { CalendarBlock } from '@/lib/private-types';
 
 type CalendarBlocksTabProps = {
@@ -28,7 +28,7 @@ export function CalendarBlocksTab({ blocks, selectedDateLabel, busyId, isCreatin
   const pastBlocks = blocks.filter((block) => block.endDate < today);
   const visibleBlocks = blocks.filter((block) => showPastBlocks || block.endDate >= today);
 
-  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+  const handleCreate = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (await onCreate(startDate, endDate, reason)) {
       setStartDate('');

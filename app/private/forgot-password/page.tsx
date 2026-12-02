@@ -1,19 +1,18 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import Link from 'next/link';
+import { StatusToast, StatusToastTone } from '@/components/common/StatusToast';
+import { PageTheme } from '@/lib/properties';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const [toast, setToast] = useState<{ message: string; tone: StatusToastTone; surface?: PageTheme } | null>(null);
+  
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
-    setMessage('');
-    setError('');
     try {
       const response = await fetch('/api/private/password-reset', {
         method: 'POST',
@@ -22,9 +21,9 @@ export default function ForgotPasswordPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'No se pudo procesar la solicitud.');
-      setMessage(data.message);
+      setToast({ message: data.message, tone: 'success' });
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'No se pudo procesar la solicitud.');
+      setToast({ message: submitError instanceof Error ? submitError.message : 'No se pudo procesar la solicitud.', tone: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -52,10 +51,9 @@ export default function ForgotPasswordPage() {
             {isSubmitting ? 'Enviando...' : 'Enviar enlace'}
           </button>
         </form>
-        {message && <p className="private-users-message" role="status">{message}</p>}
-        {error && <p className="private-error-message" role="alert">{error}</p>}
         <Link href="/private" className="private-forgot-link">Volver al inicio de sesión</Link>
       </section>
+      <StatusToast message={toast?.message || ''} tone={toast?.tone || 'success'} surface={toast?.surface} onDismiss={() => setToast(null)} />
     </main>
   );
 }

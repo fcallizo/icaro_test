@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { type SubmitEvent, useCallback, useEffect, useState } from 'react';
 
 import {
   EventMemberEditModal,
@@ -8,7 +8,8 @@ import {
   type TeamMember,
 } from '../modals/EventMemberEditModal';
 import { ConfirmationDialog } from '@/components/private/ConfirmationDialog';
-import { eventTypeLabel } from '@/lib/properties';
+import { eventTypeLabel, PageTheme } from '@/lib/properties';
+import { StatusToast, StatusToastTone } from '@/components/common/StatusToast';
 
 type ManagementData = {
   members: TeamMember[];
@@ -38,21 +39,13 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [busyId, setBusyId] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [memberToRevoke, setMemberToRevoke] = useState<TeamMember | null>(null);
   const [showRevoked, setShowRevoked] = useState(false);
-
+  const [toast, setToast] = useState<{ message: string; tone: StatusToastTone; surface?: PageTheme } | null>(null);
+  
   const loadManagementData = useCallback(async () => {
     setData(await requestManagement<ManagementData>());
-  }, []);
-
-  /** Aviso breve y autodisciplinado: evita dejar un éxito colgado en la pantalla. */
-  const flashSuccess = useCallback((message: string) => {
-    setSuccess(message);
-    setError('');
-    window.setTimeout(() => setSuccess(''), 4500);
   }, []);
 
   useEffect(() => {
@@ -64,7 +57,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
       .catch((loadError: unknown) =>
         {
           if (active) {
-            setError(loadError instanceof Error ? loadError.message : 'No se pudo cargar la gestión de eventos.');
+            setToast({ message: loadError instanceof Error ? loadError.message : 'No se pudo cargar la gestión de eventos.', tone: 'error' });
           }
         },
       )
@@ -76,11 +69,9 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
     };
   }, []);
 
-  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+  const handleCreate = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsCreating(true);
-    setError('');
-    setSuccess('');
     setFreshLink('');
     try {
       const result = await requestManagement<{ link: string }>('POST', { name });
@@ -88,7 +79,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
       setName('');
       await loadManagementData();
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : 'No se pudo crear el colaborador.');
+      setToast({ message: createError instanceof Error ? createError.message : 'No se pudo crear el colaborador.', tone: 'error' });
     } finally {
       setIsCreating(false);
     }
@@ -100,8 +91,6 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
       return;
     }
     setBusyId(member.id);
-    setError('');
-    setSuccess('');
     try {
       await requestManagement('DELETE', { memberId: member.id });
       setMemberToRevoke(null);
@@ -110,7 +99,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
       await loadManagementData();
     } catch (revokeError) {
       setMemberToRevoke(null);
-      setError(revokeError instanceof Error ? revokeError.message : 'No se pudo revocar el enlace.');
+      setToast({ message: revokeError instanceof Error ? revokeError.message : 'No se pudo revocar el enlace.', tone: 'error' });
     } finally {
       setBusyId('');
     }
@@ -163,8 +152,6 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
             <p>Guárdalo y compártelo de forma segura. Puedes renovarlo o revocarlo cuando quieras.</p>
           </div>
         )}
-        {error && <p className="private-error-message" role="alert">{error}</p>}
-        {success && <p className="private-success-message" role="status">{success}</p>}
       </section>
 
       <section className="private-request-section">
@@ -259,11 +246,11 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
             try {
               await loadManagementData();
             } catch {
-              setError('Guardado, pero no se pudo recargar la lista.');
+              setToast({ message: 'Guardado, pero no se pudo recargar la lista.', tone: 'error' });
               return;
             }
 
-            flashSuccess(message);
+            setToast({ message, tone: 'success' });
           }}
         />
       )}
@@ -278,6 +265,7 @@ export function EventManagementTab({ isAdmin }: EventManagementTabProps) {
           onConfirm={() => void handleRevoke(memberToRevoke, true)}
         />
       )}
+      <StatusToast message={toast?.message || ''} tone={toast?.tone || 'success'} surface={toast?.surface} onDismiss={() => setToast(null)} />
     </div>
   );
 }

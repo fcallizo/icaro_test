@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { formatPhoneNumberIntl } from 'react-phone-number-input';
 import { PrivateRequestUpdate, RequestDetailsModalProps, setDefaultFormValues } from '@/lib/private-types';
 import { RequestDetailsModalFrame } from './RequestDetailsModalFrame';
@@ -226,7 +226,7 @@ export function WeddingRequestDetailsModal(props: RequestDetailsModalProps) {
       values={valuesToSave}
       canConfirm={hasCompleteBreakdown && hasValidIdentity}
       canSave={hasValidIdentity}
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (hasValidIdentity) onSave(valuesToSave);
       }}

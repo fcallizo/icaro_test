@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { PrivateRequestUpdate, ProductionMaterialCategory, RequestDetailsModalProps, setDefaultFormValues } from '@/lib/private-types';
 import { RequestDetailsModalFrame } from './RequestDetailsModalFrame';
 import { createFormFields } from '@/components/common/FormFields';
@@ -153,7 +153,7 @@ export function ProductionRequestDetailsModal(props: RequestDetailsModalProps) {
       canConfirm={hasCompleteBreakdown && hasValidIdentity}
       canSave={hasValidIdentity}
       isDirty={isDirty}
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (hasValidIdentity) onSave(values);
       }}

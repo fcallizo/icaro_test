@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useId, useMemo, useRef, useState } from 'react';
+import { type SubmitEvent, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LEVEL_LABEL, PASSWORD_MAX, PASSWORD_MIN, assessPassword } from '@/lib/password-policy';
 import { StatusToast, StatusToastTone } from '../common/StatusToast';
@@ -41,7 +41,7 @@ export function SetPrivatePasswordForm({ token }: { token: string }) {
     }, 1000);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) {
       if (!assessment.ok) {

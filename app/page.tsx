@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { type SubmitEvent, useEffect, useState } from 'react';
 import { LandingSelector } from '@/components/LandingSelector';
 import { CinemaScreen } from '@/components/cinema/CinemaScreen';
 import { WeddingScreen } from '@/components/wedding/WeddingScreen';
@@ -81,7 +81,7 @@ export default function HomePage() {
     loadRequests();
   }, []);
 
-  const handleWeddingSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleWeddingSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const companyWebsite = new FormData(event.currentTarget).get('companyWebsite');
     setIsSubmitting(true);
@@ -112,7 +112,7 @@ export default function HomePage() {
     }
   };
 
-  const handleProductionSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleProductionSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const companyWebsite = new FormData(event.currentTarget).get('companyWebsite');
     setIsSubmitting(true);

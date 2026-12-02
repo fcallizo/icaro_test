@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { ProductionMaterial, ProductionMaterialCategory } from '@/lib/private-types';
 import { createFormFields } from '@/components/common/FormFields';
 
@@ -47,7 +47,7 @@ export function ProductionMaterialsTab({
     },
   });
 
-  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+  const handleCreate = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (await onCreate(category, name, basePrice)) {
       setName('');

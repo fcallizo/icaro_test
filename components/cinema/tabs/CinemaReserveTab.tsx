@@ -1,4 +1,4 @@
-import { Dispatch, FormEvent, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction, SubmitEvent } from 'react';
 import { AvailabilityCalendar, CalendarRequest } from '@/components/common/AvailabilityCalendar';
 import { PrivacyFormNotice } from '@/components/common/PrivacyFormNotice';
 import { CalendarBlockRange } from '@/lib/private-types';
@@ -14,7 +14,7 @@ type CinemaReserveTabProps = {
   blockedRanges: CalendarBlockRange[];
   unifyCalendars: boolean;
   isSubmitting: boolean;
-  onProductionSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onProductionSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 };
 
 export function CinemaReserveTab({

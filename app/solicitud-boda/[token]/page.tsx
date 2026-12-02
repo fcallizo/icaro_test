@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, use, useEffect, useState } from 'react';
+import { type SubmitEvent, use, useEffect, useState } from 'react';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import { createFormFields } from '@/components/common/FormFields';
 import { PACK_OPTIONS, SERVICE_OPTIONS, WeddingFormValues } from '@/lib/wedding-form';
@@ -104,7 +104,7 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
     readOnlyFields: ['fecha'],
   });
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setSaved(false);

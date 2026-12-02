@@ -1,4 +1,4 @@
-import { Dispatch, FormEvent, SetStateAction, useState } from 'react';
+import { type Dispatch, type SetStateAction, type SubmitEvent, useState } from 'react';
 import { CalendarRequest } from '@/components/common/AvailabilityCalendar';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PublicLegalFooter } from '@/components/common/PublicLegalFooter';
@@ -23,7 +23,7 @@ type WeddingScreenProps = {
   weddingPrices: WeddingPrices;
   weddingOffers: WeddingOffer[];
   isSubmitting: boolean;
-  onWeddingSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onWeddingSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 };
 
 export function WeddingScreen({
