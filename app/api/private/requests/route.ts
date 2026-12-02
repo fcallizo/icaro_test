@@ -129,10 +129,12 @@ export async function GET(request: NextRequest) {
           SELECT id
           FROM events e2
           WHERE e2.type = 'wedding' 
-            AND e2.event_date::DATE > CURRENT_DATE - 
-              ((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1) * INTERVAL '1 month')
+            AND (
+              COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) = -1
+              OR e2.event_date::DATE > CURRENT_DATE -
+                (COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) * INTERVAL '1 month')
+            )
             AND e2.status in ('finished', 'rejected')
-            ORDER BY created_at DESC LIMIT 500
         )
         OR e.id IN (
           SELECT id FROM events
@@ -164,10 +166,12 @@ export async function GET(request: NextRequest) {
           SELECT id
           FROM events e2
           WHERE e2.type = 'production' 
-            AND e2.event_date::DATE > CURRENT_DATE - 
-              ((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1) * INTERVAL '1 month')
+            AND (
+              COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) = -1
+              OR e2.event_date::DATE > CURRENT_DATE -
+                (COALESCE((SELECT numeric_value FROM app_settings WHERE setting_key = 'history_range' LIMIT 1), 1) * INTERVAL '1 month')
+            )
             AND e2.status in ('finished', 'rejected')
-            ORDER BY created_at DESC LIMIT 500
         )
         OR e.id IN (
           SELECT id FROM events

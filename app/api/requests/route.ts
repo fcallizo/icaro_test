@@ -195,7 +195,13 @@ export async function GET() {
     }, { status: 200 });
   }
 
-  const eventRows = await sql`SELECT id, event_date AS fecha, status, type FROM events WHERE status IN ('confirmed', 'finished') ORDER BY created_at DESC LIMIT 100;`;
+  const eventRows = await sql`
+    SELECT id, event_date AS fecha, status, type
+    FROM events
+    WHERE status IN ('confirmed', 'finished')
+      AND event_date >= ${getTodayInMadrid()}
+    ORDER BY event_date ASC;
+  `;
   const blockedRanges = await sql`
     SELECT to_char(start_date, 'YYYY-MM-DD') AS "startDate",
       to_char(end_date, 'YYYY-MM-DD') AS "endDate"
@@ -265,14 +271,10 @@ export async function POST(request: NextRequest) {
   const submission = validation.value;
 
   if (!sql) {
-    const mock = {
-      id: `mock-${Date.now()}`,
-      status: 'pending',
-      ...submission,
-      created_at: new Date().toISOString(),
-    };
-
-    return NextResponse.json({ request: mock, dbConfigured: false }, { status: 200 });
+    return NextResponse.json(
+      { error: 'El servicio de solicitudes no está disponible temporalmente. Inténtalo más tarde.' },
+      { status: 503 },
+    );
   }
 
   const retryAfter = await consumeRateLimitBuckets([{

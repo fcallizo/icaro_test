@@ -22,6 +22,11 @@ async function isAuthenticated(request: NextRequest) {
   return Boolean(await getPrivateSessionUser(request.cookies.get(PRIVATE_SESSION_COOKIE)?.value));
 }
 
+async function isAdmin(request: NextRequest) {
+  const user = await getPrivateSessionUser(request.cookies.get(PRIVATE_SESSION_COOKIE)?.value);
+  return Boolean(user?.isAdmin);
+}
+
 export async function GET(request: NextRequest) {
   if (!(await isAuthenticated(request))) {
     return NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
@@ -64,7 +69,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await isAuthenticated(request))) {
+  if (!(await isAdmin(request))) {
     return NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
   }
   if (!sql) {
@@ -180,7 +185,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!(await isAuthenticated(request))) {
+  if (!(await isAdmin(request))) {
     return NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
   }
   if (!sql) {

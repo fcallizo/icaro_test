@@ -5,6 +5,7 @@ import { getPrivateSessionUser, PRIVATE_SESSION_COOKIE } from '@/lib/private-aut
 import { issuePrivateAuthToken, normalizeEmail, getPrivatePasswordUrl } from '@/lib/private-account';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ADMIN_ROLE_LOCK = 'icaro_private_admin_role_count';
 
 async function getAdmin(request: NextRequest) {
   const user = await getPrivateSessionUser(request.cookies.get(PRIVATE_SESSION_COOKIE)?.value);
@@ -149,18 +150,42 @@ export async function PATCH(request: NextRequest) {
     if (hasAdminChange && isAdmin && !target.passwordSet) {
       return NextResponse.json({ error: 'El usuario debe aceptar la invitación antes de ser administrador.' }, { status: 400 });
     }
-    if (hasAdminChange && target.isAdmin && !isAdmin) {
-      const [count] = await sql`SELECT COUNT(*)::INTEGER AS count FROM users WHERE is_admin = TRUE;`;
-      if (Number(count.count) <= 1) {
+    if (hasAdminChange) {
+      const update = isAdmin
+        ? sql`
+          UPDATE users
+          SET is_admin = TRUE, notification_level = ${notificationLevel}
+          WHERE id::text = ${payload.id}
+          RETURNING id;
+        `
+        : sql`
+          UPDATE users
+          SET is_admin = FALSE, notification_level = ${notificationLevel}
+          WHERE id::text = ${payload.id}
+            AND (
+              NOT is_admin
+              OR (SELECT COUNT(*) FROM users WHERE is_admin = TRUE) > 1
+            )
+          RETURNING id;
+        `;
+      const [, updated] = await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(hashtext(${ADMIN_ROLE_LOCK})::bigint);`,
+        update,
+      ]);
+      if (updated.length === 0) {
+        const [currentTarget] = await sql`SELECT id FROM users WHERE id::text = ${payload.id} LIMIT 1;`;
+        if (!currentTarget) return NextResponse.json({ error: 'No se encontró el usuario.' }, { status: 404 });
         return NextResponse.json({ error: 'Debe quedar al menos un administrador.' }, { status: 400 });
       }
+    } else {
+      const updated = await sql`
+        UPDATE users
+        SET notification_level = ${notificationLevel}
+        WHERE id::text = ${payload.id}
+        RETURNING id;
+      `;
+      if (updated.length === 0) return NextResponse.json({ error: 'No se encontró el usuario.' }, { status: 404 });
     }
-
-    await sql`
-      UPDATE users
-      SET is_admin = ${isAdmin}, notification_level = ${notificationLevel}
-      WHERE id::text = ${payload.id};
-    `;
     return NextResponse.json({ message: 'Usuario actualizado.' });
   } catch (error) {
     console.error('No se pudo actualizar el usuario privado:', error);
@@ -185,16 +210,23 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const [target] = await sql`SELECT is_admin AS "isAdmin" FROM users WHERE id::text = ${payload.id} LIMIT 1;`;
-    if (!target) return NextResponse.json({ error: 'No se encontró el usuario.' }, { status: 404 });
-    if (target.isAdmin) {
-      const [count] = await sql`SELECT COUNT(*)::INTEGER AS count FROM users WHERE is_admin = TRUE;`;
-      if (Number(count.count) <= 1) {
-        return NextResponse.json({ error: 'Debe quedar al menos un administrador.' }, { status: 400 });
-      }
+    const [, deleted] = await sql.transaction([
+      sql`SELECT pg_advisory_xact_lock(hashtext(${ADMIN_ROLE_LOCK})::bigint);`,
+      sql`
+        DELETE FROM users
+        WHERE id::text = ${payload.id}
+          AND (
+            NOT is_admin
+            OR (SELECT COUNT(*) FROM users WHERE is_admin = TRUE) > 1
+          )
+        RETURNING id;
+      `,
+    ]);
+    if (deleted.length === 0) {
+      const [target] = await sql`SELECT id FROM users WHERE id::text = ${payload.id} LIMIT 1;`;
+      if (!target) return NextResponse.json({ error: 'No se encontró el usuario.' }, { status: 404 });
+      return NextResponse.json({ error: 'Debe quedar al menos un administrador.' }, { status: 400 });
     }
-
-    await sql`DELETE FROM users WHERE id::text = ${payload.id};`;
     return NextResponse.json({ message: 'Usuario eliminado.' });
   } catch (error) {
     console.error('No se pudo eliminar el usuario privado:', error);

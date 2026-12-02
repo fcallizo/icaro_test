@@ -478,7 +478,6 @@ export function ProductionContractPdf({
   const documentNumber = data.presupuestoNumero ?? '—';
   const terms = data.terminos?.length ? data.terminos : DEFAULT_TERMS;
 
-console.log('ProductionContractPdf: data', data);
   return (
     <Document
       title={`Contrato · ${data.nombre}`}

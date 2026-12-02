@@ -58,8 +58,17 @@ export async function PATCH(request: NextRequest) {
   if (hasCalendarSetting && typeof payload.unifyCalendars !== 'boolean') {
     return NextResponse.json({ error: 'El valor de unificación no es válido.' }, { status: 400 });
   }
-  if (hasCalendarSetting && typeof payload.historyRange !== 'number') {
-    return NextResponse.json({ error: 'El valor de rango de fecha no es válido.' }, { status: 400 });
+  let requestedHistoryRange: number | undefined;
+  if (hasHistoryRange) {
+    const value = payload.historyRange;
+    if (
+      typeof value !== 'number' ||
+      !Number.isInteger(value) ||
+      ![1, 6, 12, 60, -1].some((range) => range === value)
+    ) {
+      return NextResponse.json({ error: 'El valor de rango de fecha no es válido.' }, { status: 400 });
+    }
+    requestedHistoryRange = value;
   }
 
   let weddingPrices: WeddingPrices | undefined;
@@ -95,7 +104,7 @@ export async function PATCH(request: NextRequest) {
   if (hasHistoryRange) {
     const [history] = await sql`
       INSERT INTO app_settings (setting_key, numeric_value, updated_at)
-      VALUES ('history_range', ${payload.historyRange}, NOW())
+      VALUES ('history_range', ${requestedHistoryRange}, NOW())
       ON CONFLICT (setting_key) DO UPDATE
         SET numeric_value = EXCLUDED.numeric_value, updated_at = NOW()
       RETURNING numeric_value;

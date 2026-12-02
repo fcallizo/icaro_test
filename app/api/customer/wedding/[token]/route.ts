@@ -80,6 +80,38 @@ async function findWedding(tokenHash: string) {
   return rows[0] ?? null;
 }
 
+async function getOccupiedDates(weddingId: string) {
+  if (!sql) throw new Error('La base de datos no está configurada.');
+
+  const [calendarSetting] = await sql`
+    SELECT boolean_value FROM app_settings
+    WHERE setting_key = 'unify_calendars'
+    LIMIT 1;
+  `;
+  const unifyCalendars = Boolean(calendarSetting?.boolean_value);
+  const rows = await sql`
+    SELECT DISTINCT LEFT(e.event_date, 10) AS date
+    FROM events e
+    LEFT JOIN events parent ON parent.id = e.parent_event_id
+    WHERE (e.status IN ('confirmed', 'finished') OR parent.status IN ('confirmed', 'finished'))
+      AND e.event_date IS NOT NULL
+      AND COALESCE(e.parent_event_id::text, e.id::text) <> ${weddingId}
+      AND (${unifyCalendars} OR e.type IN ('wedding', 'prewedding', 'postwedding'))
+  ` as Array<{ date: string }>;
+
+  return rows.map((row) => row.date);
+}
+
+async function getBlockedRanges() {
+  if (!sql) throw new Error('La base de datos no está configurada.');
+
+  return await sql`
+    SELECT to_char(start_date, 'YYYY-MM-DD') AS "startDate",
+      to_char(end_date, 'YYYY-MM-DD') AS "endDate"
+    FROM calendar_blocks;
+  ` as Array<{ startDate: string; endDate: string }>;
+}
+
 export async function GET(_request: NextRequest, { params }: RouteContext) {
   const { token } = await params;
   const tokenHash = getTokenHash(token);
@@ -88,7 +120,14 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
   const wedding = await findWedding(tokenHash);
   if (!wedding) return NextResponse.json({ error: 'Enlace no válido o ya no disponible.' }, { status: 404 });
-  return NextResponse.json({ wedding }, { headers: { 'Cache-Control': 'no-store, private' } });
+  const [occupiedDates, blockedRanges] = await Promise.all([
+    getOccupiedDates(String(wedding.id)),
+    getBlockedRanges(),
+  ]);
+  return NextResponse.json(
+    { wedding, occupiedDates, blockedRanges },
+    { headers: { 'Cache-Control': 'no-store, private' } },
+  );
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
@@ -99,6 +138,9 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const existingWedding = await findWedding(tokenHash);
   if (!existingWedding) return NextResponse.json({ error: 'Enlace no válido o ya no disponible.' }, { status: 404 });
+  if (existingWedding.status !== 'pending') {
+    return NextResponse.json({ error: 'La solicitud ya no está pendiente y no se puede editar.' }, { status: 409 });
+  }
 
   const payload = await request.json().catch(() => null);
   const rawValues = payload?.values;
@@ -147,6 +189,9 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   if (!values.nombre || !validEmail || !isValidDate(values.fecha) || !values.telNovio || !values.telNovia) {
     return NextResponse.json({ error: 'Nombre, email, fecha, teléfonos y lugar de celebración son obligatorios.' }, { status: 400 });
   }
+  if (values.fecha !== existingWedding.fecha) {
+    return NextResponse.json({ error: 'La fecha de la boda no se puede cambiar desde este formulario.' }, { status: 400 });
+  }
   if (!['indeciso', 'boda', 'duo-pre', 'duo-post', 'trio'].includes(values.tipoPack)) {
     return NextResponse.json({ error: 'Selecciona un tipo de pack válido.' }, { status: 400 });
   }
@@ -171,10 +216,26 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Completa la fecha y el lugar de la postboda para el pack seleccionado.' }, { status: 400 });
   }
 
+  const secondaryDatesToCheck = secondaryDates.filter((date): date is string => date !== '');
+  if (secondaryDatesToCheck.length > 0) {
+    const [occupiedDates, blockedRanges] = await Promise.all([
+      getOccupiedDates(String(existingWedding.id)),
+      getBlockedRanges(),
+    ]);
+    if (secondaryDatesToCheck.some((date) => occupiedDates.includes(date))) {
+      return NextResponse.json({ error: 'Una de las fechas seleccionadas ya está ocupada. Elige otra fecha.' }, { status: 409 });
+    }
+    if (secondaryDatesToCheck.some((date) =>
+      blockedRanges.some((range) => date >= range.startDate && date <= range.endDate),
+    )) {
+      return NextResponse.json({ error: 'Una de las fechas seleccionadas está bloqueada. Elige otra fecha.' }, { status: 409 });
+    }
+  }
+
   const updatedRows = await sql`
     WITH updated_event AS (
       UPDATE events SET event_date = ${values.fecha}, updated_at = NOW()
-      WHERE id = ${existingWedding.id} AND type = 'wedding' AND status IN ('pending', 'confirmed')
+      WHERE id = ${existingWedding.id} AND type = 'wedding' AND status = 'pending'
       RETURNING id
     )
     UPDATE wedding_requests AS w SET
@@ -203,7 +264,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     RETURNING w.event_id;
   `;
   if (updatedRows.length === 0) {
-    return NextResponse.json({ error: 'La solicitud ya no está disponible para editarse.' }, { status: 404 });
+    return NextResponse.json({ error: 'La solicitud ya no está pendiente o no está disponible para editarse.' }, { status: 409 });
   }
 
   const secondaryEvents = [

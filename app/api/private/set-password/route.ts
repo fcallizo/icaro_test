@@ -3,6 +3,7 @@ import { createHash, randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { clearRateLimitBuckets, consumeRateLimitBuckets, createRateLimitBucket } from '@/lib/rate-limit';
+import { assessPassword, PASSWORD_MAX, PASSWORD_MIN } from '@/lib/password-policy';
 
 function deriveKey(password: string, salt: Buffer) {
   return new Promise<Buffer>((resolve, reject) => {
@@ -33,11 +34,24 @@ export async function POST(request: NextRequest) {
   if (typeof payload.token !== 'string' || !/^[a-f0-9]{64}$/i.test(payload.token)) {
     return NextResponse.json({ error: 'El enlace no es válido o ha caducado.' }, { status: 400 });
   }
-  if (typeof payload.password !== 'string' || payload.password.length < 8 || payload.password.length > 256) {
-    return NextResponse.json({ error: 'La contraseña debe tener entre 8 y 256 caracteres.' }, { status: 400 });
+  if (typeof payload.password !== 'string') {
+    return NextResponse.json({ error: 'La contraseña no es válida.' }, { status: 400 });
   }
-  if (payload.password !== payload.confirmPassword) {
+  if (payload.password.length < PASSWORD_MIN || payload.password.length > PASSWORD_MAX) {
+    return NextResponse.json(
+      { error: `La contraseña debe tener entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres.` },
+      { status: 400 },
+    );
+  }
+  if (typeof payload.confirmPassword !== 'string' || payload.password !== payload.confirmPassword) {
     return NextResponse.json({ error: 'Las contraseñas no coinciden.' }, { status: 400 });
+  }
+  const passwordAssessment = assessPassword(payload.password, payload.confirmPassword);
+  if (!passwordAssessment.ok) {
+    return NextResponse.json(
+      { error: passwordAssessment.problems[0] ?? 'La contraseña no cumple los requisitos de seguridad.' },
+      { status: 400 },
+    );
   }
 
   try {

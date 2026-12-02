@@ -271,6 +271,7 @@ export function assessPassword(raw: string, confirm?: string): PasswordAssessmen
   }
   if (!hasUpper) problems.push('Añade al menos una mayúscula.');
   if (!hasLower) problems.push('Añade al menos una minúscula.');
+  if (!hasDigit) problems.push('Añade al menos un número.');
   if (!hasSymbol) problems.push(`Añade al menos un símbolo (uno de ${ALLOWED_SYMBOLS}).`);
 
   const lowerValue = value.toLowerCase();

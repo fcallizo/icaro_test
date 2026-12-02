@@ -26,6 +26,8 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [disabledForm, setDisabledForm] = useState(false);
+  const [occupiedDates, setOccupiedDates] = useState<string[]>([]);
+  const [blockedRanges, setBlockedRanges] = useState<Array<{ startDate: string; endDate: string }>>([]);
 
   const LOAD_ERROR = 'No se pudo cargar el formulario.';
   const SAVE_ERROR = 'No se pudieron guardar los datos.';
@@ -35,7 +37,12 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
     const loadForm = async () => {
       try {
         const response = await fetch(`/api/customer/wedding/${encodeURIComponent(token)}`, { cache: 'no-store' });
-        const data: { wedding?: Record<string, unknown>; error?: string } = await response.json();
+        const data: {
+          wedding?: Record<string, unknown>;
+          occupiedDates?: unknown;
+          blockedRanges?: unknown;
+          error?: string;
+        } = await response.json();
         if (!response.ok) throw new Error(data.error || LOAD_ERROR);
         if (!data.wedding) throw new Error(LOAD_ERROR);
 
@@ -51,6 +58,23 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
         if (isCurrent) {
           setValues(loadedValues);
           setDisabledForm(loadedValues.status !== 'pending');
+          setOccupiedDates(
+            Array.isArray(data.occupiedDates)
+              ? data.occupiedDates.filter((date): date is string => typeof date === 'string')
+              : [],
+          );
+          setBlockedRanges(
+            Array.isArray(data.blockedRanges)
+              ? data.blockedRanges.filter((range): range is { startDate: string; endDate: string } =>
+                typeof range === 'object'
+                && range !== null
+                && 'startDate' in range
+                && typeof range.startDate === 'string'
+                && 'endDate' in range
+                && typeof range.endDate === 'string',
+              )
+              : [],
+          );
         }
       } catch (loadError) {
         if (isCurrent) setError(loadError instanceof Error ? loadError.message : LOAD_ERROR);
@@ -123,6 +147,12 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
 
   const hasPreWedding = values.tipoPack === 'duo-pre' || values.tipoPack === 'trio';
   const hasPostWedding = values.tipoPack === 'duo-post' || values.tipoPack === 'trio';
+  const preWeddingDateOccupied = !disabledForm && hasPreWedding && occupiedDates.includes(values.fechaPreboda);
+  const postWeddingDateOccupied = !disabledForm && hasPostWedding && occupiedDates.includes(values.fechaPostboda);
+  const isDateBlocked = (date: string) =>
+    blockedRanges.some((range) => date >= range.startDate && date <= range.endDate);
+  const preWeddingDateBlocked = !disabledForm && hasPreWedding && isDateBlocked(values.fechaPreboda);
+  const postWeddingDateBlocked = !disabledForm && hasPostWedding && isDateBlocked(values.fechaPostboda);
 
   return (
     <main className="customer-wedding-page page-shell-bodas">
@@ -208,6 +238,16 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
                   {input('lugarPreboda', 'Lugar de la preboda', 'text', true, false, false, '')}
                   {textarea('detallesPreboda', 'Detalles de la preboda')}
                 </div>
+                {preWeddingDateOccupied && (
+                  <p className="customer-wedding-message customer-wedding-warning" role="status">
+                    La fecha de la preboda ya está ocupada. Elegid otra fecha.
+                  </p>
+                )}
+                {preWeddingDateBlocked && (
+                  <p className="customer-wedding-message customer-wedding-warning" role="status">
+                    La fecha de la preboda está bloqueada como no disponible. Elegid otra fecha.
+                  </p>
+                )}
               </div>
             )}
 
@@ -220,6 +260,16 @@ export default function CustomerWeddingFormPage({ params }: { params: Promise<{ 
                   {input('lugarPostboda', 'Lugar de la postboda', 'text', true, false, false, '')}
                   {textarea('detallesPostboda', 'Detalles de la postboda')}
                 </div>
+                {postWeddingDateOccupied && (
+                  <p className="customer-wedding-message customer-wedding-warning" role="status">
+                    La fecha de la postboda ya está ocupada. Elegid otra fecha.
+                  </p>
+                )}
+                {postWeddingDateBlocked && (
+                  <p className="customer-wedding-message customer-wedding-warning" role="status">
+                    La fecha de la postboda está bloqueada como no disponible. Elegid otra fecha.
+                  </p>
+                )}
               </div>
             )}
 

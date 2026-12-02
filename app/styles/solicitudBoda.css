@@ -293,6 +293,12 @@
   color: #8a2c24;
 }
 
+.customer-wedding-warning {
+  border-left: 3px solid #b68b2a;
+  background: #fff8e7;
+  color: #5f4b22;
+}
+
 .customer-wedding-success {
   background: #edf7ed;
   color: #275c2a;
