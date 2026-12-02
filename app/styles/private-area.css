@@ -109,6 +109,9 @@
   transform: translateY(-8px) rotate(-45deg);
 }
 
+.hamburger:hover .line {
+  background-color: var(--gold-dark);
+}
 
 .private-account-menu {
   position: relative;

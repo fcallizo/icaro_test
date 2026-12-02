@@ -581,7 +581,7 @@ export function PrivateArea() {
     : requests;
   const visibleCalendarBlocks = selectedDate
     ? calendarBlocks.filter((block) => block.startDate <= selectedDate && block.endDate >= selectedDate)
-    : calendarBlocks;
+    : calendarBlocks.filter((block) => block.endDate >= getTodayInMadrid());
   const pendingCount = visibleRequests.filter((request) => request.status === 'pending').length;
   const confirmedCount = visibleRequests.filter((request) => request.status === 'confirmed').length;
   const selectedDateLabel = selectedDate
