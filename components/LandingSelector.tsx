@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components/common/PageHeader';
 import { PublicLegalFooter } from '@/components/common/PublicLegalFooter';
-import { PageView, RUTA_LOGO_ALAS, RUTA_LOGO_CAMARA_SIN_ALAS } from '@/lib/properties';
+import { PageView, RUTA_LOGO_ALAS, RUTA_LOGO_CAMARA } from '@/lib/properties';
 
 type LandingSelectorProps = {
   onSelect: (view: PageView) => void;
@@ -12,7 +12,7 @@ export function LandingSelector({ onSelect }: LandingSelectorProps) {
       <div className="intro-screen">
         <div className="intro-inner">
           <div className="logo-animado">
-            <img src={RUTA_LOGO_CAMARA_SIN_ALAS} alt="Cámara" className="capa-camara" />
+            <img src={RUTA_LOGO_CAMARA} alt="Cámara" className="capa-camara" />
             <img src={RUTA_LOGO_ALAS} className="capa-alas" />
           </div>
           <h1 className="intro-title">ÍCARO STUDIO</h1>

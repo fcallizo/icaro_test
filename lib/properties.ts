@@ -14,11 +14,11 @@ export const STUDIO = {
 
 // ruta iamgenes
 
-export const RUTA_LOGO_ALAS = "/logos/logo_alas.png";
+export const RUTA_LOGO_ALAS = "/logos/web-app-manifest-1024x1024.png";
+
+export const RUTA_LOGO_COMPLETO = "/logos/logo_completo.png";
 
 export const RUTA_LOGO_CAMARA = "/logos/logo_camara.png";
-
-export const RUTA_LOGO_CAMARA_SIN_ALAS = "/logos/logo_camara_SA.png";
 
 
 export type PageView = 'selector' | 'cinema' | 'wedding';
