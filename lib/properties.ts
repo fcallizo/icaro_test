@@ -5,7 +5,7 @@ export const STUDIO = {
   brand: 'ÍCARO STUDIO',
   legal: 'Guillermo Callizo Rodríguez',
   cif: 'No publicado',
-  address: 'No publicado',
+  address: 'Murcia, España',
   email: 'info@icarostudio.es',
   phone: '+34 633 716 171',
   tagline: 'Fotografía · Vídeo · Producciones',

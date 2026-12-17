@@ -589,6 +589,9 @@ span.nav-label>a {
   --header-border: var(--border-light);
   background: var(--bg-light-raised);
   border-bottom: 1px solid var(--header-border);
+  .brand-name {
+    color: var(--black);
+  }
 }
 
 .nav-container {
@@ -617,6 +620,7 @@ span.nav-label>a {
   letter-spacing: 0.15rem;
   font-weight: 700;
   font-size: 1.1rem;
+  color: var(--white);
 }
 
 .nav-link {
@@ -720,6 +724,7 @@ span.nav-label>a {
   font-size: clamp(1.4rem, 2vw, 2.3rem);
   letter-spacing: 0.2rem;
   text-transform: uppercase;
+  color: var(--gold);
 }
 
 .divider {
@@ -874,6 +879,79 @@ span.nav-label>a {
   width: 100%;
   height: 77vh;
   object-fit: cover;
+}
+
+.promo-video-loading {
+  display: flex;
+  min-height: 280px;
+  height: 77vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  font-size: var(--font-size-caption);
+  letter-spacing: 0.18rem;
+  text-transform: uppercase;
+}
+
+.promo-video-spinner {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border: 2px solid rgba(245, 195, 31, 0.2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 22px rgba(245, 195, 31, 0.16);
+  animation: promo-video-spin 1s linear infinite;
+}
+
+.promo-video-spinner::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.promo-video-empty {
+  display: flex;
+  min-height: 280px;
+  height: 77vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.promo-video-empty p {
+  max-width: 34rem;
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+}
+
+.promo-video-empty-accent {
+  width: 42px;
+  height: 2px;
+  background: var(--gold);
+}
+
+@keyframes promo-video-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-video-spinner {
+    animation: none;
+  }
 }
 
 

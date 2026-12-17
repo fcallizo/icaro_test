@@ -1,29 +1,29 @@
+import Link from "next/link";
 import { PageTheme, PageView, RUTA_LOGO_ALAS, STUDIO } from "@/lib/properties";
 
 type PageHeaderProps = {
   view: PageView;
   theme: PageTheme;
-  onHome: () => void;
-  onCinema: () => void;
-  onWedding: () => void;
+  onCinema?: () => void;
+  onWedding?: () => void;
 };
 
-export function PageHeader({ view, theme, onHome, onCinema, onWedding }: PageHeaderProps) {
+export function PageHeader({ view, theme, onCinema, onWedding }: PageHeaderProps) {
   return (
     <header className={`topbar topbar-${theme}`}>
       <div className="nav-container">
-        <div className="brand" onClick={onHome}>
+        <Link className="brand" href="/">
           <img src={RUTA_LOGO_ALAS} alt="Ícaro Logo" className="brand-logo" />
           <span className="brand-name brand-name-reduce">ÍCARO <span className="brand-accent">STUDIO</span></span>
-        </div>
+        </Link>
 
         <nav className="main-nav">
-          <a href="#" className={view === 'cinema' ? 'brand-selected' : 'nav-link'} onClick={(event) => { event.preventDefault(); onCinema(); }}>
+          <Link href="/produccion-audiovisual" className={view === 'cinema' ? 'brand-selected' : 'nav-link'} onClick={view === 'cinema' ? onCinema : undefined}>
             Cinematografía
-          </a>
-          <a href="#" className={view === 'wedding' ? 'brand-selected' : 'nav-link'} onClick={(event) => { event.preventDefault(); onWedding(); }}>
+          </Link>
+          <Link href="/bodas" className={view === 'wedding' ? 'brand-selected' : 'nav-link'} onClick={view === 'wedding' ? onWedding : undefined}>
             Bodas
-          </a>
+          </Link>
           <a className="nav-link nav-instagram-link" href="https://www.instagram.com/icarostudio_/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
            <span className="icon-mask icon-instagram" aria-hidden="true" />
            <span className="nav-label">Instagram</span>

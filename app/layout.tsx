@@ -5,8 +5,12 @@ import type { Metadata } from 'next';
 const title = 'Ícaro Studio | Producción Audiovisual Premium';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.icarostudio.es'),
   title: title,
-  description: 'Aventura de producción cinematográfica, bodas y contenido premium.',
+  description: 'Vídeo y fotografía de bodas con enfoque documental y producción audiovisual para marcas y eventos en Murcia. Nos desplazamos a otras localizaciones según cada proyecto.',
+  alternates: {
+    canonical: '/',
+  },
   icons: {
     icon: '/logos/favicon.ico',
     apple: '/logos/favicon.ico',
@@ -18,7 +22,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es">
       <head>
         <meta charSet="UTF-8" />
-        <title>{title}</title>
         <link rel="icon" type="image/png" href="/logos/favicon-96x96.png" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="/logos/favicon.svg" />
         <link rel="shortcut icon" href="/logos/favicon.ico" />

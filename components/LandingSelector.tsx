@@ -1,12 +1,9 @@
+import Link from 'next/link';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PublicLegalFooter } from '@/components/common/PublicLegalFooter';
-import { PageView, RUTA_LOGO_ALAS, RUTA_LOGO_CAMARA } from '@/lib/properties';
+import { RUTA_LOGO_ALAS, RUTA_LOGO_CAMARA } from '@/lib/properties';
 
-type LandingSelectorProps = {
-  onSelect: (view: PageView) => void;
-};
-
-export function LandingSelector({ onSelect }: LandingSelectorProps) {
+export function LandingSelector() {
   return (
     <div className="page-shell home-page">
       <div className="intro-screen">
@@ -23,32 +20,29 @@ export function LandingSelector({ onSelect }: LandingSelectorProps) {
       <PageHeader
         view="selector"
         theme="dark"
-        onHome={() => onSelect('selector')}
-        onCinema={() => onSelect('cinema')}
-        onWedding={() => onSelect('wedding')}
       />
 
       <section className="selector-screen">
         <div className="selector-grid">
-          <div className="selector-panel panel-cine" onClick={() => onSelect('cinema')}>
+          <Link href="/produccion-audiovisual" className="selector-panel panel-cine">
             <div className="panel-overlay" />
             <div className="panel-content">
-              <h2>PRODUCCIÓN CINEMATOGRÁFICA</h2>
+              <h2>PRODUCCIÓN AUDIOVISUAL</h2>
               <div className="divider" />
-              <p>Narrativa Audiovisual • Publicidad de Autor • Piezas de Ficción</p>
-              <span className="cta">Entrar al Set</span>
+              <p>Vídeos para marcas, eventos y proyectos con una mirada cinematográfica.</p>
+              <span className="cta">Descubrir proyectos</span>
             </div>
-          </div>
+          </Link>
 
-          <div className="selector-panel panel-weddings" onClick={() => onSelect('wedding')}>
+          <Link href="/bodas" className="selector-panel panel-weddings">
             <div className="panel-overlay" />
             <div className="panel-content">
-              <h2>WEDDING FILM & PHOTO</h2>
+              <h2>VÍDEO Y FOTOGRAFÍA DE BODAS</h2>
               <div className="divider" />
-              <p>Enfoque Documental • Historias Reales • Estética Editorial</p>
-              <span className="cta">Ver Historias</span>
+              <p>Historias auténticas, capturadas con mirada documental y estética cinematográfica.</p>
+              <span className="cta">Descubrir bodas</span>
             </div>
-          </div>
+          </Link>
         </div>
       </section>
       <PublicLegalFooter />

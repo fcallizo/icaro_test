@@ -13,8 +13,6 @@ import { CinemaAboutMeTab } from './tabs/CinemaAboutMeTab';
 import { CinemaPrice, ReserveProductionForm } from '@/lib/cinema-forms';
 
 type CinemaScreenProps = {
-  onBackToHome: () => void;
-  onShowWedding: () => void;
   productionForm: ReserveProductionForm;
   setProductionForm: Dispatch<SetStateAction<ReserveProductionForm>>;
   requests: CalendarRequest[];
@@ -27,8 +25,6 @@ type CinemaScreenProps = {
 };
 
 export function CinemaScreen({
-  onBackToHome,
-  onShowWedding,
   productionForm,
   setProductionForm,
   cinemaPrices,
@@ -46,9 +42,7 @@ export function CinemaScreen({
       <PageHeader
         view="cinema"
         theme="dark"
-        onHome={onBackToHome}
         onCinema={() => setActiveTab('video')}
-        onWedding={onShowWedding}
       />
 
       <main className="content-section content-section-tabs">

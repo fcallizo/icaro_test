@@ -13,8 +13,6 @@ import { TabMode } from '@/lib/properties';
 import { WeddingAboutMeTab } from './tabs/WeddingAboutMeTab';
 
 type WeddingScreenProps = {
-  onBackToHome: () => void;
-  onShowCinema: () => void;
   weddingForm: ReserveWeddingForm;
   setWeddingForm: Dispatch<SetStateAction<ReserveWeddingForm>>;
   requests: CalendarRequest[];
@@ -28,8 +26,6 @@ type WeddingScreenProps = {
 };
 
 export function WeddingScreen({
-  onBackToHome,
-  onShowCinema,
   weddingForm,
   setWeddingForm,
   requests,
@@ -48,8 +44,6 @@ export function WeddingScreen({
       <PageHeader
         view="wedding"
         theme="light"
-        onHome={onBackToHome}
-        onCinema={onShowCinema}
         onWedding={() => setActiveTab('video')}
       />
 
